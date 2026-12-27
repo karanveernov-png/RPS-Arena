@@ -1,0 +1,14 @@
+# Dependencies for the local build tooling only (not needed to run or
+# deploy the game itself -- css/tailwind.min.css is already built and
+# committed; see css/README.md and build/tailwind/README.md).
+node_modules/
+npm-debug.log*
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+
+# Local env files, if you ever add API keys for local testing
+.env
+.env.local

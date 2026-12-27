@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#08070b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RPS Arena" />
+  <meta name="description" content="Play Rock-Paper-Scissors against adaptive AI with camera-free manual controls, optional hand tracking, solo progression, and strategy training." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RPS Arena — Live Camera AI Challenge" />
+  <meta property="og:description" content="Play camera-free or use optional live hand tracking. Train your strategy, earn career XP, and challenge adaptive AI." />
+  <meta property="og:image" content="assets/icons/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RPS Arena — Live Camera AI Challenge" />
+  <meta name="twitter:description" content="Camera-free or gesture play, adaptive AI, strategy training, and solo career progression." />
+  <meta name="twitter:image" content="assets/icons/og-card.png" />
+  <title>RPS Arena — Live Camera AI Challenge</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <!-- Precompiled Tailwind (production build -- no runtime CDN/JIT compiler,
+       no FOUC, works fully offline after first load). Generated from this
+       page's own markup + scripts with the Tailwind CLI; see css/README.md. -->
+  <link rel="stylesheet" href="css/tailwind.min.css" />
+  <!-- Editorial Luxury & Clean Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       VICE CITY / LEONIDA EDITORIAL DARK-MODE DESIGN TOKENS
+       ============================================================ */
+    :root {
+      --obsidian-bg: #08070b;
+      --plum-surface: #120e17;
+      --champagne: #f3d59b;
+      --gold-accent: #d9a756;
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      /* No pull-to-refresh / rubber-band bounce -- a stray downward swipe
+         mid-round shouldn't ever reload the page or fight the game for the
+         gesture. */
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--obsidian-bg);
+      color: #f4f4f6;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      /* Edge-to-edge on notched/gesture-bar phones without clipping content */
+      padding-top: var(--safe-t);
+      padding-bottom: var(--safe-b);
+      padding-left: var(--safe-l);
+      padding-right: var(--safe-r);
+    }
+
+    /* Every tap target: no double-tap-to-zoom, no iOS long-press callout
+       (copy/share menu) or text-selection highlight stealing a fast tap
+       during play, no native 300ms tap delay. */
+    button, a {
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* The two internal scroll areas (Settings drawer, Model Info modal):
+       scrolling to their top/bottom edge stops there instead of "chaining"
+       into scrolling the page behind them. */
+    #settings-panel .overflow-y-auto,
+    #model-modal .overflow-y-auto {
+      overscroll-behavior: contain;
+    }
+
+    /* A quiet, non-blocking nudge toward portrait on short-height landscape
+       phones -- this is fundamentally a portrait experience, the way Ludo
+       and most casual mobile games are. Never shown on taller landscape
+       viewports (tablets, laptops), since the signal is height alone. */
+    .landscape-hint { display: none; }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .landscape-hint {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 30;
+        padding: 0.35rem 1rem;
+        padding-top: calc(0.35rem + env(safe-area-inset-top, 0px));
+        background: rgba(8, 7, 11, 0.92);
+        backdrop-filter: blur(6px);
+        color: #f3d59b;
+        font-size: 11px;
+        text-align: center;
+        pointer-events: none;
+      }
+    }
+
+    /* Visible keyboard focus everywhere, in the house gold rather than the
+       browser default blue -- kept even where a component also has a hover
+       style, so keyboard users never lose their place. */
+    :focus-visible {
+      outline: 2px solid rgba(243, 213, 155, 0.85);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* Hidden horizontal-scroll chip strips (mobile HUD row, pose preview row) --
+       native momentum scroll stays, the scrollbar chrome just doesn't. */
+    .no-scrollbar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-arena-tabs { display: none; }
+    .game-info-tab[aria-pressed="true"] {
+      border-color: rgba(243, 213, 155, 0.6);
+      background: rgba(217, 167, 86, 0.14);
+      color: #f3d59b;
+    }
+    .game-info-content {
+      max-height: min(62vh, 430px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .game-rule-list {
+      display: grid;
+      gap: 0.65rem;
+      padding: 0;
+      margin: 1rem 0 0;
+      list-style: none;
+    }
+    .game-rule-list li {
+      padding: 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 0.9rem;
+      background: rgba(255, 255, 255, 0.035);
+      color: rgba(244, 244, 246, 0.82);
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+    .history-list {
+      display: grid;
+      gap: 0.55rem;
+      padding: 0;
+      margin: 0.75rem 0 0;
+      list-style: none;
+    }
+    .history-entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 0.9rem;
+      background: rgba(255, 255, 255, 0.035);
+    }
+    .history-entry > div { min-width: 0; }
+    .history-entry strong {
+      display: block;
+      color: #f4f4f6;
+      font-size: 0.75rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .history-entry time,
+    .history-entry > div > span {
+      display: block;
+      margin-top: 0.25rem;
+      color: rgba(244, 244, 246, 0.5);
+      font-size: 0.65rem;
+    }
+    .history-result {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .history-player { color: #6ee7b7; }
+    .history-opp { color: #fda4af; }
+    .history-draw { color: #fcd34d; }
+    .history-empty {
+      padding: 1.25rem 0.75rem;
+      color: rgba(244, 244, 246, 0.55);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    /* ============================================================
+       AMBIENT ARENA GLOW -- one slow, quiet moving-light layer behind
+       the whole app, the single atmospheric flourish this build leans
+       on (everything else stays disciplined). Pure decoration: fixed,
+       inert, and far enough back it never competes with the UI.
+       ============================================================ */
+    .arena-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .arena-glow span {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(90px);
+      opacity: 0.30;
+      will-change: transform;
+    }
+    .arena-glow span:nth-child(1) {
+      top: -12%;
+      left: -8%;
+      width: 55vmax;
+      height: 55vmax;
+      background: radial-gradient(circle, #d9a756, transparent 70%);
+      animation: driftOne 26s ease-in-out infinite;
+    }
+    .arena-glow span:nth-child(2) {
+      bottom: -18%;
+      right: -10%;
+      width: 60vmax;
+      height: 60vmax;
+      background: radial-gradient(circle, #9d2a52, transparent 70%);
+      animation: driftTwo 32s ease-in-out infinite;
+    }
+    @keyframes driftOne {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(6%, 8%) scale(1.12); }
+    }
+    @keyframes driftTwo {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-7%, -6%) scale(1.1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .arena-glow span { animation: none !important; }
+    }
+
+    /* Keeps all interactive content above the ambient glow layer */
+    .app-layer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Custom Refined Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(217, 167, 86, 0.5);
+    }
+
+    /* Glassmorphism Surfaces */
+    .glass-panel {
+      background: linear-gradient(165deg, rgba(24, 18, 30, 0.82) 0%, rgba(12, 10, 16, 0.90) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 232, 194, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-pill {
+      background: rgba(16, 12, 22, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 232, 194, 0.14);
+    }
+
+    /* 16-Bar Real-Time Audio Frequency Visualizer */
+    .eq-bar {
+      width: 2.5px;
+      border-radius: 9999px;
+      background: linear-gradient(to top, #d9a756, #ffe8b8);
+      height: 4px;
+      transition: height 0.06s ease-out, opacity 0.12s ease;
+    }
+
+    /* Playable RPS Action Buttons */
+    .rps-btn {
+      background: linear-gradient(180deg, rgba(36, 28, 44, 0.92) 0%, rgba(18, 14, 24, 0.96) 100%);
+      border: 1px solid rgba(255, 232, 194, 0.14);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rps-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: rgba(243, 213, 155, 0.65);
+      box-shadow: 0 14px 32px rgba(217, 167, 86, 0.22), inset 0 1px 0 rgba(255, 238, 196, 0.24);
+    }
+    .rps-btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.96);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition-duration: 0.08s;
+    }
+    .rps-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    /* Swatches & Custom Color Picker */
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .color-swatch:hover {
+      transform: scale(1.14);
+      border-color: rgba(255, 255, 255, 0.7);
+    }
+    .color-swatch.active {
+      border-color: #f8dfa2;
+      box-shadow: 0 0 0 2px rgba(217, 167, 86, 0.55);
+      transform: scale(1.12);
+    }
+
+    input[type="color"].custom-color-picker {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 29px;
+      height: 29px;
+      border: 2px dashed rgba(255, 232, 194, 0.4);
+      border-radius: 9999px;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    input[type="color"].custom-color-picker::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"].custom-color-picker::-webkit-color-swatch {
+      border: none;
+      border-radius: 9999px;
+    }
+
+    /* Studio Sliders */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.15);
+      outline: none;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #fce5b4, #c9933b);
+      border: 2px solid #141019;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Match Result Banner Animation */
+    @keyframes popBadge {
+      0% { opacity: 0; transform: translate(-50%, -40%) scale(0.75); }
+      70% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    .result-badge-pop {
+      animation: popBadge 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* app.js/character-engine.js fully replace #match-banner-inner's class
+       list on every round (see js/character-engine.js showBanner()), so
+       layout rules that must survive that live here on the id instead of as
+       Tailwind classes in the markup. */
+    #match-banner-inner {
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+    #match-banner-inner.match-result-card {
+      width: min(92vw, 390px);
+      padding: 1rem;
+      border-radius: 1.25rem;
+      flex-direction: column;
+      gap: 0.75rem;
+      white-space: normal;
+    }
+    .match-result-moves {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .match-result-side {
+      min-width: 0;
+      padding: 0.7rem 0.5rem;
+      border-radius: 0.9rem;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .match-result-side span {
+      display: block;
+      color: rgba(244, 244, 246, 0.65);
+      font: 600 0.625rem/1.2 'Plus Jakarta Sans', system-ui, sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .match-result-side strong {
+      display: block;
+      margin-top: 0.35rem;
+      color: #fff4dc;
+      font: 600 1rem/1.2 'Playfair Display', Georgia, serif;
+      overflow-wrap: anywhere;
+    }
+    .match-result-vs {
+      color: rgba(243, 213, 155, 0.7);
+      font: italic 0.7rem 'Playfair Display', Georgia, serif;
+    }
+    #match-result-outcome {
+      margin: 0;
+      font: 600 1.05rem/1.25 'Playfair Display', Georgia, serif;
+    }
+    .result-win { color: #a7f3d0; }
+    .result-loss { color: #fecdd3; }
+    .result-draw { color: #fde68a; }
+    @media (max-width: 639px) {
+      #match-banner-inner.match-result-card {
+        padding: 0.85rem;
+      }
+      .match-result-side strong {
+        font-size: 0.95rem;
+      }
+    }
+    #match-banner.result-badge-pop #match-banner-inner::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+      border-radius: inherit;
+      box-shadow: 0 0 0 1px rgba(243, 213, 155, 0.25), 0 0 32px 4px rgba(217, 167, 86, 0.35);
+      opacity: 0;
+      animation: bannerGlow 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes bannerGlow {
+      0% { opacity: 0.9; transform: scale(0.9); }
+      100% { opacity: 0; transform: scale(1.25); }
+    }
+
+    /* Per-move RPS action buttons -- rock/paper/scissors each get their own
+       icon-chip color and glow so the three throws read instantly apart,
+       arcade-select style, instead of one neutral color for all three. */
+    .rps-btn-rock .move-icon { background: rgba(148, 163, 184, 0.16); border-color: rgba(203, 213, 225, 0.3); color: #e2e8f0; }
+    .rps-btn-rock:hover:not(:disabled) { border-color: rgba(203, 213, 225, 0.55); box-shadow: 0 14px 32px rgba(148, 163, 184, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+    .rps-btn-paper .move-icon { background: rgba(56, 189, 248, 0.14); border-color: rgba(125, 211, 252, 0.3); color: #bae6fd; }
+    .rps-btn-paper:hover:not(:disabled) { border-color: rgba(125, 211, 252, 0.55); box-shadow: 0 14px 32px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+    .rps-btn-scissors .move-icon { background: rgba(251, 113, 133, 0.14); border-color: rgba(253, 164, 175, 0.3); color: #fecdd3; }
+    .rps-btn-scissors:hover:not(:disabled) { border-color: rgba(253, 164, 175, 0.55); box-shadow: 0 14px 32px rgba(251, 113, 133, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+
+    /* Gentle always-on invitation to start the match -- the one looping
+       motion on an actual control (vs. the ambient background layer),
+       reserved for the single most important call to action. */
+    @keyframes ctaPulse {
+      0%, 100% { box-shadow: 0 14px 32px rgba(0,0,0,0.5), 0 0 0 0 rgba(217, 167, 86, 0.45); }
+      50% { box-shadow: 0 14px 32px rgba(0,0,0,0.5), 0 0 22px 6px rgba(217, 167, 86, 0.45); }
+    }
+    #start-match-btn { animation: ctaPulse 2.4s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      #start-match-btn { animation: none; }
+    }
+
+    /* Collapsible wardrobe/voice/lighting/music sections inside the
+       Settings drawer -- native <details>/<summary>, no JS. The drawer is a
+       fixed, similarly-narrow width at every screen size now (not an
+       always-visible sidebar that grows with the viewport), so the same
+       collapsed-by-default accordion applies uniformly rather than only on
+       phones: open whatever you came in to change, leave the rest tidy. */
+    .studio-section summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .studio-section summary::-webkit-details-marker { display: none; }
+    .studio-section summary .chevron {
+      transition: transform 0.2s ease;
+      color: rgba(243, 213, 155, 0.6);
+      flex-shrink: 0;
+    }
+    .studio-section[open] summary .chevron { transform: rotate(180deg); }
+    .studio-section .studio-section-body {
+      padding-top: 0.875rem;
+    }
+
+    /* ============================================================
+       PRODUCTION RESPONSIVE ARENA LAYOUT:
+       - Mobile (< 768px): Single-screen 100dvh view showing BOTH
+         the AI character AND your camera + controls together with
+         zero tab switching and zero scrolling.
+       - Tablet & Laptop (768px+): Wide side-by-side 2-column arena
+         fitting cleanly within 100dvh, scaling up to 1680px on wide
+         desktop monitors.
+       ============================================================ */
+    .mobile-arena-tabs { display: none !important; }
+
+    #game-main {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 100vh;
+      min-height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+    }
+
+
+
+    /* Mobile Portrait Single-Screen Arena (Character + Camera together on ONE screen) */
+    @media (max-width: 767px) {
+      #game-main > header {
+        padding: 0.45rem 0.65rem 0.25rem;
+        gap: 0.35rem;
+      }
+      #game-main > header .glass-pill {
+        padding-top: 0.3rem;
+        padding-bottom: 0.3rem;
+      }
+      #arena-workspace {
+        flex: 1 1 0%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.45rem;
+        padding: 0.25rem 0.65rem 0.45rem;
+        overflow: hidden;
+      }
+
+      #arena-workspace > #character-stage {
+        display: flex !important;
+        flex: 1.08 1 0%;
+        min-height: 0;
+        width: 100%;
+        max-width: 480px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.2rem;
+      }
+      #character-nameplate {
+        margin-bottom: 0.1rem !important;
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+      }
+      #stage-char-role {
+        font-size: 9px;
+        letter-spacing: 0.22em;
+      }
+      #stage-char-name {
+        font-size: 1.15rem;
+        line-height: 1.1;
+      }
+      #stage-style-label {
+        font-size: 10px;
+        padding: 0.15rem 0.55rem;
+        max-width: 52%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #canvas-stage-wrapper {
+        flex: 1 1 0%;
+        min-height: 0;
+        height: 100%;
+        width: auto;
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: 900 / 1100;
+        border-radius: 1.25rem;
+      }
+      #voice-caption-overlay {
+        bottom: 0.4rem;
+        left: 0.45rem;
+        right: 0.45rem;
+      }
+      #arena-workspace > #camera-stage {
+        display: flex !important;
+        flex: 0.96 1 0%;
+        min-height: 0;
+        width: 100%;
+        max-width: 480px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.35rem;
+      }
+      #pose-preview-strip {
+        padding-top: 0;
+        padding-bottom: 0;
+        flex-shrink: 0;
+      }
+      #game-controls-lock {
+        flex: 1 1 0%;
+        min-height: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+      #cam-panel {
+        flex: 1 1 0%;
+        min-height: 0;
+        padding: 0.5rem 0.65rem;
+        border-radius: 1.25rem;
+        gap: 0.3rem;
+      }
+      #cam-feed {
+        flex: 1 1 0%;
+        min-height: 92px;
+        width: 100%;
+        aspect-ratio: auto;
+        border-radius: 0.9rem;
+      }
+      #vision-status {
+        font-size: 10px;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #cam-panel .flex.gap-2 button {
+        padding-top: 0.45rem;
+        padding-bottom: 0.45rem;
+        font-size: 11px;
+        border-radius: 0.7rem;
+      }
+      #manual-rps-bar {
+        padding: 0.35rem;
+        gap: 0.35rem;
+        border-radius: 1rem;
+        flex-shrink: 0;
+      }
+      #manual-rps-bar .rps-btn {
+        min-width: 0;
+        padding: 0.4rem 0.3rem;
+        border-radius: 0.75rem;
+        flex-direction: row;
+        gap: 0.35rem;
+      }
+      #manual-rps-bar .move-icon {
+        width: 1.7rem;
+        height: 1.7rem;
+        border-radius: 0.5rem;
+      }
+      #manual-rps-bar .move-icon svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+      #manual-rps-bar .rps-btn .text-sm {
+        font-size: 0.75rem;
+      }
+      #game-main > footer {
+        padding-bottom: 0.2rem;
+      }
+      .game-info-content {
+        max-height: min(65dvh, 520px);
+      }
+      input[type="text"], input[type="password"] {
+        font-size: 16px;
+      }
+      select {
+        font-size: 16px !important;
+      }
+      input[type="range"].studio-slider::-webkit-slider-thumb {
+        width: 20px;
+        height: 20px;
+      }
+      .scroll-fade-x {
+        -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
+      }
+    }
+
+    /* Ultra-short phones (< 610px tall): allow gentle vertical scroll so nothing ever clips */
+    @media (max-width: 767px) and (max-height: 610px) {
+      #game-main {
+        height: auto;
+        max-height: none;
+        overflow-y: auto;
+      }
+      #arena-workspace {
+        overflow: visible;
+      }
+      #canvas-stage-wrapper {
+        max-height: 36dvh;
+      }
+      #cam-feed {
+        min-height: 120px;
+      }
+    }
+
+    /* Tablet, Laptop & Wide Desktop (768px+): Side-by-Side Wide Arena */
+    @media (min-width: 768px) {
+      #arena-workspace {
+        flex: 1 1 0%;
+        min-height: 0;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(1rem, 2.5vw, 2.5rem);
+        padding: 0.75rem clamp(1rem, 2.5vw, 2.25rem);
+        overflow-y: auto;
+      }
+      #arena-workspace > #character-stage,
+      #arena-workspace > #camera-stage {
+        display: flex !important;
+        min-width: 0;
+        flex: 1 1 0%;
+        max-width: 560px;
+        max-height: 100%;
+      }
+      #canvas-stage-wrapper {
+        max-height: min(68dvh, 720px);
+        width: auto;
+        max-width: 100%;
+        aspect-ratio: 900 / 1100;
+      }
+      #cam-feed {
+        aspect-ratio: 16 / 10;
+        max-height: min(44dvh, 420px);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      #arena-workspace > #character-stage,
+      #arena-workspace > #camera-stage {
+        max-width: 620px;
+      }
+      #canvas-stage-wrapper {
+        max-height: min(73dvh, 760px);
+      }
+    }
+
+
+
+    /* ============================================================
+       AUTO-PLAY ACTIVE BUTTON STATE
+       ============================================================ */
+    .auto-mode-active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(217, 167, 86, 0.25)) !important;
+      border-color: rgba(52, 211, 153, 0.72) !important;
+      color: #a7f3d0 !important;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.25);
+    }
+
+    /* ============================================================
+       DAY MODE / NIGHT MODE THEME SYSTEM (OFFICIAL GAME POLISH)
+       Default = Night Mode; html[data-theme="day"] = Sunlit Day Mode
+       ============================================================ */
+    html[data-theme="day"] {
+      color-scheme: light;
+    }
+    html[data-theme="day"] body,
+    html[data-theme="day"] #game-main {
+      background-color: #f3efe7 !important;
+      color: #191520 !important;
+    }
+    html[data-theme="day"] .arena-glow span:nth-child(1) {
+      background: radial-gradient(circle, #eab354, transparent 70%);
+      opacity: 0.22;
+    }
+    html[data-theme="day"] .arena-glow span:nth-child(2) {
+      background: radial-gradient(circle, #e27894, transparent 70%);
+      opacity: 0.16;
+    }
+    html[data-theme="day"] .glass-panel {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 244, 236, 0.94) 100%) !important;
+      border: 1px solid rgba(25, 21, 32, 0.12) !important;
+      box-shadow: 0 14px 36px rgba(25, 21, 32, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+      color: #191520 !important;
+    }
+    html[data-theme="day"] .glass-pill {
+      background: rgba(255, 255, 255, 0.86) !important;
+      border: 1px solid rgba(25, 21, 32, 0.13) !important;
+      color: #191520 !important;
+      box-shadow: 0 4px 14px rgba(25, 21, 32, 0.06);
+    }
+    html[data-theme="day"] #onboarding-overlay {
+      background: rgba(243, 239, 231, 0.92) !important;
+    }
+    html[data-theme="day"] #settings-panel {
+      background: #faf7f2 !important;
+      border-left-color: rgba(25, 21, 32, 0.12) !important;
+      color: #191520 !important;
+    }
+    html[data-theme="day"] #settings-panel .border-white\/10,
+    html[data-theme="day"] #game-info-modal .border-white\/10 {
+      border-color: rgba(25, 21, 32, 0.11) !important;
+    }
+    html[data-theme="day"] .text-amber-50,
+    html[data-theme="day"] .text-white,
+    html[data-theme="day"] .text-white\/95,
+    html[data-theme="day"] .text-zinc-100,
+    html[data-theme="day"] .text-zinc-200 {
+      color: #191520 !important;
+    }
+    html[data-theme="day"] .text-zinc-300,
+    html[data-theme="day"] .text-zinc-400,
+    html[data-theme="day"] .text-zinc-500 {
+      color: #544c5e !important;
+    }
+    html[data-theme="day"] .text-amber-100,
+    html[data-theme="day"] .text-amber-200,
+    html[data-theme="day"] .text-amber-300,
+    html[data-theme="day"] .text-amber-300\/85,
+    html[data-theme="day"] .text-amber-300\/90,
+    html[data-theme="day"] .text-amber-200\/60,
+    html[data-theme="day"] .text-amber-200\/65,
+    html[data-theme="day"] .text-amber-100\/70 {
+      color: #9a5d10 !important;
+    }
+    html[data-theme="day"] .text-emerald-300,
+    html[data-theme="day"] .text-emerald-300\/90 {
+      color: #047857 !important;
+    }
+    html[data-theme="day"] .rps-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #f5f0e6 100%) !important;
+      border: 1px solid rgba(25, 21, 32, 0.14) !important;
+      box-shadow: 0 6px 16px rgba(25, 21, 32, 0.08) !important;
+      color: #191520 !important;
+    }
+    html[data-theme="day"] .rps-btn-rock .move-icon { background: rgba(71, 85, 105, 0.12); border-color: rgba(71, 85, 105, 0.25); color: #334155; }
+    html[data-theme="day"] .rps-btn-paper .move-icon { background: rgba(2, 132, 199, 0.12); border-color: rgba(2, 132, 199, 0.25); color: #0369a1; }
+    html[data-theme="day"] .rps-btn-scissors .move-icon { background: rgba(225, 29, 72, 0.12); border-color: rgba(225, 29, 72, 0.25); color: #be123c; }
+    html[data-theme="day"] #btn-enable-cam {
+      background: rgba(217, 151, 38, 0.16) !important;
+      border-color: rgba(180, 115, 18, 0.45) !important;
+      color: #7c4808 !important;
+    }
+    html[data-theme="day"] #btn-cam-throw,
+    html[data-theme="day"] #btn-auto-mode {
+      background: rgba(25, 21, 32, 0.06) !important;
+      border-color: rgba(25, 21, 32, 0.16) !important;
+      color: #191520 !important;
+    }
+    html[data-theme="day"] .auto-mode-active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(217, 167, 86, 0.22)) !important;
+      border-color: rgba(5, 150, 105, 0.65) !important;
+      color: #065f46 !important;
+    }
+    html[data-theme="day"] #cam-gesture,
+    html[data-theme="day"] #cam-confidence {
+      background: rgba(18, 14, 24, 0.78) !important;
+      color: #fef3c7 !important;
+    }
+    html[data-theme="day"] #canvas-stage-wrapper {
+      border-color: rgba(25, 21, 32, 0.14) !important;
+      box-shadow: 0 18px 42px rgba(25, 21, 32, 0.16) !important;
+    }
+    html[data-theme="day"] #onboard-name,
+    html[data-theme="day"] select {
+      background: #ffffff !important;
+      border-color: rgba(25, 21, 32, 0.18) !important;
+      color: #191520 !important;
+    }
+    html[data-theme="day"] .onboard-gender-btn,
+    html[data-theme="day"] .onboard-char-btn,
+    html[data-theme="day"] .game-rule-list li,
+    html[data-theme="day"] .history-entry {
+      background: rgba(25, 21, 32, 0.04) !important;
+      border-color: rgba(25, 21, 32, 0.12) !important;
+      color: #191520 !important;
+    }
+    html[data-theme="day"] .match-result-side {
+      background: rgba(25, 21, 32, 0.06) !important;
+    }
+    html[data-theme="day"] .match-result-side strong { color: #191520 !important; }
+    html[data-theme="day"] .match-result-side span { color: #544c5e !important; }
+    html[data-theme="day"] .result-win { color: #047857 !important; }
+    html[data-theme="day"] .result-loss { color: #be123c !important; }
+    html[data-theme="day"] .result-draw { color: #9a5d10 !important; }
+    html[data-theme="day"] input[type="range"].studio-slider {
+      background: rgba(25, 21, 32, 0.16) !important;
+    }
+
+    /* ============================================================
+       CHARACTER SELECT PORTRAIT CARDS (MOBILE + LAPTOP RESPONSIVE)
+       ============================================================ */
+    #onboarding-overlay .onboard-card-shell {
+      width: 100%;
+      max-width: 34rem;
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+    @media (min-width: 768px) {
+      #onboarding-overlay .onboard-card-shell {
+        max-width: 40rem;
+      }
+    }
+    .char-select-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    @media (min-width: 640px) {
+      .char-select-grid {
+        gap: 1rem;
+      }
+    }
+    .onboard-char-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.035);
+      text-align: left;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .onboard-char-card:hover {
+      transform: translateY(-3px);
+    }
+    .onboard-char-card:active {
+      transform: scale(0.97);
+    }
+    .onboard-char-card[data-character="maya"]:hover {
+      border-color: rgba(52, 211, 153, 0.7);
+      box-shadow: 0 14px 32px rgba(16, 185, 129, 0.18);
+    }
+    .onboard-char-card[data-character="kai"]:hover {
+      border-color: rgba(129, 140, 248, 0.75);
+      box-shadow: 0 14px 32px rgba(99, 102, 241, 0.2);
+    }
+    .onboard-char-photo-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 4.25;
+      overflow: hidden;
+      background: #120e17;
+    }
+    .onboard-char-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 15%;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .onboard-char-card:hover .onboard-char-photo {
+      transform: scale(1.04);
+    }
+    .onboard-char-info {
+      padding: 0.65rem 0.75rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    @media (min-width: 640px) {
+      .onboard-char-info {
+        padding: 0.85rem 1rem 0.95rem;
+        gap: 0.25rem;
+      }
+    }
+    .onboard-char-brief {
+      font-size: 11px;
+      line-height: 1.3;
+      color: rgba(212, 212, 216, 0.82);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (min-width: 640px) {
+      .onboard-char-brief {
+        font-size: 12px;
+      }
+    }
+    html[data-theme="day"] .onboard-char-card {
+      background: rgba(255, 255, 255, 0.88) !important;
+      border-color: rgba(25, 21, 32, 0.14) !important;
+      box-shadow: 0 8px 22px rgba(25, 21, 32, 0.08);
+    }
+    html[data-theme="day"] .onboard-char-brief {
+      color: #544c5e !important;
+    }
+
+    html[data-theme="day"] .history-entry strong {
+      color: #18141f !important;
+    }
+    html[data-theme="day"] .history-entry time,
+    html[data-theme="day"] .history-entry > div > span,
+    html[data-theme="day"] .history-empty {
+      color: #544c5e !important;
+    }
+    html[data-theme="day"] .history-player {
+      color: #047857 !important;
+    }
+    html[data-theme="day"] .history-opp {
+      color: #be123c !important;
+    }
+    html[data-theme="day"] .history-draw {
+      color: #9a5d10 !important;
+    }
+    html[data-theme="day"] .game-info-tab {
+      color: #3f3a47 !important;
+      border-color: rgba(25, 21, 32, 0.14) !important;
+      background: rgba(25, 21, 32, 0.04) !important;
+    }
+    html[data-theme="day"] .game-info-tab[aria-pressed="true"] {
+      color: #7c4808 !important;
+      border-color: rgba(180, 115, 18, 0.5) !important;
+      background: rgba(217, 151, 38, 0.16) !important;
+    }
+    html[data-theme="day"] .text-sky-200 {
+      color: #0369a1 !important;
+    }
+    html[data-theme="day"] .text-rose-200,
+    html[data-theme="day"] .text-rose-100 {
+      color: #be123c !important;
+    }
+    html[data-theme="day"] #cam-feed {
+      background: #e6dfd2 !important;
+      border-color: rgba(25, 21, 32, 0.14) !important;
+    }
+    html[data-theme="day"] #cam-idle-placeholder {
+      color: #544c5e !important;
+    }
+    html[data-theme="day"] #cam-engine {
+      background: rgba(25, 21, 32, 0.08) !important;
+      color: #2c2635 !important;
+    }
+    html[data-theme="day"] #btn-disable-cam {
+      background: rgba(225, 29, 72, 0.12) !important;
+      border-color: rgba(190, 18, 60, 0.35) !important;
+      color: #be123c !important;
+    }
+    html[data-theme="day"] #subtitle-mood-tag {
+      background: rgba(180, 115, 18, 0.14) !important;
+      color: #7c4808 !important;
+    }
+    html[data-theme="day"] #game-controls-lock.opacity-40 {
+      opacity: 0.72 !important;
+    }
+  
+    /* ============================================================
+       v1.4.0: CENTERED START MATCH CTA, AUTO LOCK BAR, SERIES MODAL,
+               MATCH FORMAT TOGGLE & QUICK MUTE (EXPLICIT CSS)
+       ============================================================ */
+    #start-match-btn {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      bottom: auto !important;
+      right: auto !important;
+      transform: translate(-50%, -50%) !important;
+      z-index: 45 !important;
+      padding: 0.9rem 1.8rem !important;
+      border-radius: 9999px !important;
+      font-size: 0.95rem !important;
+      font-weight: 700 !important;
+      white-space: nowrap !important;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 0 3px rgba(255, 255, 255, 0.16);
+    }
+    #start-match-btn:active {
+      transform: translate(-50%, -50%) scale(0.96) !important;
+    }
+    #onboard-coachmark {
+      position: fixed !important;
+      top: calc(50% + 44px) !important;
+      left: 50% !important;
+      bottom: auto !important;
+      right: auto !important;
+      transform: translateX(-50%) !important;
+      width: min(92vw, 340px) !important;
+      z-index: 44 !important;
+      margin: 0 !important;
+    }
+    html[data-theme="day"] #onboard-coachmark .glass-pill {
+      background: rgba(255, 252, 246, 0.94) !important;
+      border-color: rgba(180, 114, 24, 0.38) !important;
+      color: #18141f !important;
+      box-shadow: 0 16px 36px rgba(24, 20, 31, 0.16) !important;
+    }
+    html[data-theme="day"] #onboard-coachmark-text {
+      color: #18141f !important;
+    }
+
+    /* Prevent vertical clipping on #vision-status */
+    #vision-status {
+      min-height: 1.35rem;
+      line-height: 1.35 !important;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+
+    /* Live Auto-Mode gesture hold lock-on bar */
+    #auto-lock-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 12;
+      pointer-events: none;
+    }
+    #auto-lock-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #fb7185);
+      transition: width 0.06s linear;
+    }
+
+    /* Match format pill (BO3 / BO5 / ∞) */
+    #match-format-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .match-fmt-btn {
+      padding: 4px 8px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #a1a1aa;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .match-fmt-btn.fmt-active {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.45);
+    }
+    html[data-theme="day"] .match-fmt-btn {
+      color: #5a5266;
+    }
+    html[data-theme="day"] .match-fmt-btn.fmt-active {
+      background: rgba(180, 114, 24, 0.18);
+      color: #7c4608;
+      box-shadow: inset 0 0 0 1px rgba(180, 114, 24, 0.42);
+    }
+
+    /* Quick Mute button */
+    #btn-quick-mute.quick-mute-off {
+      border-color: rgba(244, 63, 94, 0.45) !important;
+      color: #fda4af !important;
+    }
+    html[data-theme="day"] #btn-quick-mute.quick-mute-off {
+      border-color: rgba(190, 18, 60, 0.45) !important;
+      color: #be123c !important;
+      background: rgba(254, 226, 226, 0.72) !important;
+    }
+
+    /* Series Victory / Defeat Celebration Modal */
+    #series-result-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(8, 7, 11, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    #series-result-modal.hidden {
+      display: none !important;
+    }
+    .series-card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 1.5rem;
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(24, 19, 32, 0.97), rgba(14, 11, 20, 0.98));
+      border: 1px solid rgba(245, 197, 107, 0.35);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+    }
+    html[data-theme="day"] .series-card {
+      background: linear-gradient(160deg, #fffdf9, #f6efe4);
+      border-color: rgba(180, 114, 24, 0.32);
+      color: #18141f;
+      box-shadow: 0 24px 54px rgba(24, 20, 31, 0.2);
+    }
+    .series-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin: 1.15rem 0 1.25rem;
+    }
+    .series-stat-box {
+      padding: 0.7rem 0.5rem;
+      border-radius: 0.95rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    html[data-theme="day"] .series-stat-box {
+      background: rgba(24, 20, 31, 0.045);
+      border-color: rgba(24, 20, 31, 0.1);
+    }
+    html[data-theme="day"] #series-result-title { color: #18141f !important; }
+    html[data-theme="day"] #series-result-sub { color: #544c5e !important; }
+    html[data-theme="day"] #series-result-score { color: #047857 !important; }
+    html[data-theme="day"] #series-result-streak { color: #9a5d10 !important; }
+    #series-confetti {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-12px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(340px) rotate(540deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -10px;
+      width: 7px;
+      height: 11px;
+      border-radius: 2px;
+      animation: confettiFall 1.8s ease-out forwards;
+    }
+
+  
+    /* ============================================================
+       v1.5.0: OFFICIAL RPS ARENA PRECISION LAYOUT, LOGO SIDEBAR BTN,
+               CHOOSE MATCH CARDS & ZERO-OVERLAP MOBILE/DESKTOP POLISH
+       ============================================================ */
+    #arena-header {
+      flex-shrink: 0;
+      min-height: 54px;
+    }
+    .logo-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.6rem 0.25rem 0.25rem;
+      border-radius: 0.95rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .logo-menu-btn:hover {
+      border-color: rgba(245, 197, 107, 0.55);
+      background: rgba(245, 197, 107, 0.1);
+    }
+    .logo-menu-btn:active {
+      transform: scale(0.97);
+    }
+    .logo-img-wrap {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .logo-img {
+      width: 36px;
+      height: 36px;
+      border-radius: 0.65rem;
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+    .logo-menu-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #f59e0b, #e11d48);
+      color: #0b090f;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      line-height: 1.05;
+    }
+    .brand-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fffbeb;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+    .brand-accent {
+      font-style: italic;
+      color: #fcd34d;
+    }
+    .brand-sub {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(253, 230, 138, 0.65);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    body.in-active-match .brand-sub {
+      display: none;
+    }
+    @media (max-width: 400px) {
+      body.in-active-match .brand-title-wrap {
+        display: none;
+      }
+      .logo-menu-btn {
+        padding: 0.2rem 0.45rem 0.2rem 0.2rem;
+      }
+      .brand-title {
+        font-size: 0.92rem;
+      }
+      .brand-sub {
+        display: none;
+      }
+    }
+
+    /* Compact zero-overlap Scoreboard */
+    .hud-scoreboard {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.55rem;
+      border-radius: 1rem;
+      flex-shrink: 0;
+    }
+    .hud-score-col {
+      text-align: center;
+      min-width: 30px;
+      padding: 0 2px;
+    }
+    .hud-score-lbl {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a1a1aa;
+      line-height: 1.1;
+    }
+    .hud-score-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .hud-vs {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 9px;
+      color: rgba(252, 211, 77, 0.72);
+    }
+    .hud-divider {
+      width: 1px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .hud-reset-btn {
+      padding: 0.35rem;
+      border-radius: 0.6rem;
+      color: #a1a1aa;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .hud-reset-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f4f4f5;
+    }
+
+    /* Hide Speak pill while Start Match overlay is active so nothing overlaps */
+    body.onboard-cta-visible #voice-caption-overlay {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    #onboard-coachmark {
+      top: calc(50% + 40px) !important;
+      width: min(90vw, 320px) !important;
+    }
+
+    /* Camera Idle Placeholder lifted above bottom NONE/0% pills */
+    .cam-idle-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      padding-bottom: 1.65rem;
+      color: #a1a1aa;
+      pointer-events: none;
+      user-select: none;
+      text-align: center;
+    }
+    .cam-idle-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      opacity: 0.85;
+    }
+
+    /* Fix bottom manual toggle spacing so it never collides with Enable/Auto/Throw buttons */
+    #camera-stage {
+      gap: 0.45rem !important;
+    }
+    #cam-panel {
+      gap: 0.4rem !important;
+      padding-bottom: 0.6rem !important;
+    }
+    /* Choose Match section on Character Select (#onboard-step-2) */
+    .onboard-match-section {
+      margin-top: 0.9rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+    }
+    .onboard-match-heading {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: rgba(253, 230, 138, 0.85);
+      margin-bottom: 0.55rem;
+    }
+    .onboard-match-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .onboard-match-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 0.4rem;
+      border-radius: 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      color: #e4e4e7;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .onboard-match-card:hover {
+      border-color: rgba(245, 197, 107, 0.45);
+      background: rgba(245, 197, 107, 0.08);
+    }
+    .onboard-match-card.fmt-active {
+      border-color: rgba(245, 197, 107, 0.85);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.22), rgba(225, 29, 72, 0.14));
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.18);
+    }
+    .omc-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .onboard-match-card.fmt-active .omc-title {
+      color: #fde68a;
+    }
+    .omc-desc {
+      font-size: 9.5px;
+      color: #a1a1aa;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    /* Sidebar Quick Actions 2x2 Grid & Match Format Grid */
+    .sidebar-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+    .settings-panel {
+      width: min(100vw, 390px);
+      background:
+        radial-gradient(ellipse at 100% 0, rgba(217, 167, 86, 0.13), transparent 38%),
+        linear-gradient(160deg, #110d16, #0d0a12 58%, #0a080d);
+      backdrop-filter: blur(22px);
+    }
+    .settings-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 2px;
+      background: linear-gradient(180deg, transparent, rgba(243, 213, 155, 0.7) 22%, rgba(217, 167, 86, 0.16) 78%, transparent);
+      pointer-events: none;
+    }
+    .play-mode-switch {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.4rem;
+      padding: 0.3rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.035);
+    }
+    .play-mode-btn {
+      min-width: 0;
+      padding: 0.65rem 0.5rem;
+      border: 1px solid transparent;
+      border-radius: 0.75rem;
+      background: transparent;
+      color: rgba(244, 244, 246, 0.64);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .play-mode-btn[aria-pressed="true"] {
+      border-color: rgba(243, 213, 155, 0.46);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(225, 29, 72, 0.1));
+      color: #fde68a;
+      box-shadow: 0 4px 14px rgba(217, 167, 86, 0.09);
+    }
+    .play-mode-note {
+      min-height: 1rem;
+      margin: -0.45rem 0 0;
+      color: rgba(244, 244, 246, 0.48);
+      font-size: 10px;
+      line-height: 1.4;
+      text-align: center;
+    }
+    html[data-theme="day"] .play-mode-switch {
+      border-color: rgba(24, 20, 31, 0.12);
+      background: rgba(24, 20, 31, 0.035);
+    }
+    html[data-theme="day"] .play-mode-btn {
+      color: #5a5266;
+    }
+    html[data-theme="day"] .play-mode-btn[aria-pressed="true"] {
+      border-color: rgba(180, 114, 24, 0.42);
+      background: linear-gradient(135deg, rgba(180, 114, 24, 0.16), rgba(225, 29, 72, 0.07));
+      color: #7c4608;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .play-mode-btn { transition: none; }
+    }
+    .sidebar-quick-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 0.6rem;
+      border-radius: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #f4f4f5;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+    .sidebar-quick-btn:hover {
+      border-color: rgba(245, 197, 107, 0.45);
+      background: rgba(245, 197, 107, 0.1);
+      box-shadow: 0 8px 20px rgba(217, 167, 86, 0.08);
+      transform: translateY(-1px);
+    }
+    .sidebar-quick-btn:active {
+      transform: translateY(0) scale(0.985);
+    }
+    .sidebar-match-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+    .sidebar-match-grid .match-fmt-btn {
+      padding: 0.5rem 0.35rem;
+      border-radius: 0.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      text-align: center;
+      font-size: 11px;
+    }
+    .sidebar-match-grid .match-fmt-btn.fmt-active {
+      border-color: rgba(243, 213, 155, 0.72);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.2), rgba(225, 29, 72, 0.1));
+      color: #fde68a;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.18), 0 8px 20px rgba(217, 167, 86, 0.08);
+    }
+
+    /* Day Mode precision overrides for v1.5.0 elements */
+    html[data-theme="day"] .logo-menu-btn {
+      background: rgba(255, 253, 249, 0.86);
+      border-color: rgba(24, 20, 31, 0.14);
+      box-shadow: 0 4px 12px rgba(24, 20, 31, 0.06);
+    }
+    html[data-theme="day"] .brand-title {
+      color: #18141f;
+    }
+    html[data-theme="day"] .brand-accent {
+      color: #9a5d10;
+    }
+    html[data-theme="day"] .brand-sub {
+      color: #6b6378;
+    }
+    html[data-theme="day"] .hud-score-lbl {
+      color: #5a5266;
+    }
+    html[data-theme="day"] .hud-vs {
+      color: #9a5d10;
+    }
+    html[data-theme="day"] .hud-divider {
+      background: rgba(24, 20, 31, 0.14);
+    }
+    html[data-theme="day"] .hud-reset-btn {
+      color: #4a4256;
+    }
+    html[data-theme="day"] .cam-idle-placeholder {
+      color: #544c5e;
+    }
+    html[data-theme="day"] .sidebar-quick-btn {
+      background: rgba(24, 20, 31, 0.04);
+      border-color: rgba(24, 20, 31, 0.13);
+      color: #18141f;
+    }
+    html[data-theme="day"] .sidebar-match-grid .match-fmt-btn {
+      background: rgba(24, 20, 31, 0.04);
+      border-color: rgba(24, 20, 31, 0.12);
+      color: #3f384a;
+    }
+    html[data-theme="day"] .sidebar-match-grid .match-fmt-btn.fmt-active {
+      border-color: rgba(180, 114, 24, 0.55);
+      background: linear-gradient(145deg, rgba(180, 114, 24, 0.16), rgba(225, 29, 72, 0.07));
+      color: #7c4608;
+      box-shadow: 0 0 0 1px rgba(180, 114, 24, 0.12), 0 8px 20px rgba(120, 70, 8, 0.06);
+    }
+    html[data-theme="day"] .onboard-match-section {
+      border-top-color: rgba(24, 20, 31, 0.12);
+    }
+    html[data-theme="day"] .onboard-match-heading {
+      color: #9a5d10;
+    }
+    html[data-theme="day"] .onboard-match-card {
+      background: rgba(24, 20, 31, 0.035);
+      border-color: rgba(24, 20, 31, 0.12);
+      color: #18141f;
+    }
+    html[data-theme="day"] .onboard-match-card .omc-title {
+      color: #18141f;
+    }
+    html[data-theme="day"] .onboard-match-card.fmt-active .omc-title {
+      color: #7c4608;
+    }
+    html[data-theme="day"] .onboard-match-card .omc-desc {
+      color: #544c5e;
+    }
+
+  
+    /* ============================================================
+       v1.6.0: AAA ESPORTS FIRST STARTING PAGE (#splash-landing)
+               Featuring original Maya & Kai hero art (mobile + wide)
+       ============================================================ */
+    #splash-landing {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #06060b;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: calc(0.85rem + env(safe-area-inset-top, 0px)) 0.9rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    }
+    #splash-landing.splash-exit {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    #splash-landing.hidden {
+      display: none !important;
+    }
+    .splash-bg-picture {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .splash-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+    .splash-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(6, 7, 14, 0.78) 0%, rgba(6, 7, 14, 0.12) 28%, rgba(6, 7, 14, 0.14) 56%, rgba(6, 7, 14, 0.90) 88%, rgba(6, 7, 14, 0.97) 100%),
+        radial-gradient(circle at 50% 42%, rgba(124, 58, 237, 0.14) 0%, rgba(6, 7, 14, 0.42) 78%);
+    }
+    .splash-top-bar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .splash-corner-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 0.65rem;
+      background: rgba(8, 10, 20, 0.62);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #dbeafe;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      line-height: 1.25;
+    }
+    .splash-corner-tag svg {
+      width: 14px;
+      height: 14px;
+      color: #60a5fa;
+      flex-shrink: 0;
+    }
+
+    /* Centerpiece Hero Lockup */
+    .splash-center {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      flex: 1;
+      justify-content: space-between;
+      padding: 0.35rem 0 0.65rem;
+    }
+    .splash-title-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 0.15rem;
+    }
+    .splash-crown {
+      width: 34px;
+      height: 24px;
+      margin-bottom: 2px;
+      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.7));
+    }
+    .splash-word-top {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.1rem, 8.5vw, 3.6rem);
+      line-height: 0.92;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #dbe4f3 58%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.8));
+    }
+    .splash-word-main {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.55rem, 10.5vw, 4.5rem);
+      line-height: 0.94;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 52%, #b45309 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 5px 16px rgba(0, 0, 0, 0.85));
+    }
+    .splash-word-pro {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(1.15rem, 4.4vw, 1.85rem);
+      line-height: 1;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #c084fc 0%, #60a5fa 55%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.85));
+      margin-top: 2px;
+    }
+    .splash-sub-rps {
+      font-size: clamp(10px, 2.7vw, 13px);
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #f1f5f9;
+      margin-top: 0.45rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+    .splash-tagline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(0.95rem, 3.6vw, 1.25rem);
+      color: #fde047;
+      margin-top: 0.2rem;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Three Neon Hand Orbs (Rock / Paper / Scissors) */
+    .splash-orbs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.75rem, 3vw, 1.35rem);
+      margin-top: auto;
+      padding-top: 0.5rem;
+    }
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .splash-orb {
+      width: clamp(58px, 16vw, 82px);
+      height: clamp(58px, 16vw, 82px);
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 12, 24, 0.66);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: orbFloat 3.2s ease-in-out infinite;
+    }
+    .splash-orb-rock {
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.65), inset 0 0 14px rgba(56, 189, 248, 0.35);
+      animation-delay: 0s;
+    }
+    .splash-orb-paper {
+      border: 2.5px solid #c084fc;
+      box-shadow: 0 0 20px rgba(192, 132, 252, 0.72), inset 0 0 14px rgba(192, 132, 252, 0.35);
+      animation-delay: 0.45s;
+    }
+    .splash-orb-scissors {
+      border: 2.5px solid #fbbf24;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.68), inset 0 0 14px rgba(251, 191, 36, 0.35);
+      animation-delay: 0.9s;
+    }
+    .splash-orb-emoji {
+      font-size: clamp(1.55rem, 5.5vw, 2.2rem);
+      line-height: 1;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+    }
+    .splash-orb-lbl {
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #f8fafc;
+      margin-top: 3px;
+    }
+
+    /* Bottom Esports HUD Bar + Golden JOIN THE ARENA CTA */
+    .splash-bottom-dock {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .splash-features-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem 0.65rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 1rem;
+      background: linear-gradient(180deg, rgba(16, 14, 24, 0.86), rgba(9, 8, 15, 0.94));
+      border: 1px solid rgba(245, 197, 107, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .splash-feat-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: #f8fafc;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .splash-feat-icon {
+      font-size: 14px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .splash-join-btn {
+      width: 100%;
+      padding: 0.95rem 1.6rem;
+      border-radius: 0.95rem;
+      border: 2px solid #fef08a;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
+      color: #140f06;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.55), 0 12px 28px rgba(0, 0, 0, 0.65);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease;
+    }
+    .splash-join-btn:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 0 38px rgba(251, 191, 36, 0.8), 0 14px 32px rgba(0, 0, 0, 0.7);
+      transform: translateY(-1px);
+    }
+    .splash-join-btn:active {
+      transform: scale(0.97);
+    }
+    .splash-secondary-links {
+      display: grid;
+      min-width: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+    .splash-tool-btn {
+      display: flex;
+      min-width: 0;
+      min-height: 62px;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid rgba(243, 213, 155, 0.28);
+      border-radius: 0.95rem;
+      background: linear-gradient(145deg, rgba(24, 19, 31, 0.92), rgba(10, 8, 15, 0.92));
+      color: #fff8e8;
+      text-decoration: none;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+    }
+    .splash-tool-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(243, 213, 155, 0.65);
+      background: linear-gradient(145deg, rgba(69, 46, 35, 0.94), rgba(23, 14, 24, 0.96));
+    }
+    .splash-tool-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      place-items: center;
+      border: 1px solid rgba(243, 213, 155, 0.3);
+      border-radius: 0.7rem;
+      background: rgba(243, 213, 155, 0.1);
+      font-size: 1rem;
+    }
+    .splash-tool-copy {
+      display: grid;
+      min-width: 0;
+      gap: 0.15rem;
+      text-align: left;
+    }
+    .splash-tool-copy strong {
+      overflow: hidden;
+      color: #fff3d6;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .splash-tool-copy small {
+      overflow: hidden;
+      color: rgba(255, 248, 232, 0.62);
+      font-size: 0.58rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .splash-tool-arrow {
+      margin-left: auto;
+      color: var(--champagne);
+      font-size: 0.9rem;
+    }
+    .onboard-return {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0 0 0.9rem;
+      padding: 0.35rem 0;
+      border: 0;
+      background: transparent;
+      color: rgba(244, 244, 246, 0.62);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      transition: color 0.16s ease;
+    }
+    .onboard-return:hover {
+      color: #fde68a;
+    }
+
+    @media (min-width: 768px) {
+      #splash-landing {
+        padding: 1.25rem 2rem 1.5rem;
+      }
+      .splash-center {
+        justify-content: center;
+        gap: 1.35rem;
+      }
+      .splash-orbs {
+        margin-top: 0.25rem;
+      }
+      .splash-bottom-dock {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 0.9rem;
+      }
+      .splash-features-bar {
+        flex: 1;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: center;
+        padding: 0.75rem 1.25rem;
+      }
+      .splash-join-btn {
+        width: auto;
+        min-width: 245px;
+        padding: 0.95rem 2rem;
+        font-size: 1.02rem;
+      }
+      .splash-secondary-links {
+        flex: 0 0 306px;
+      }
+      .splash-corner-tag {
+        font-size: 10px;
+        padding: 0.45rem 0.85rem;
+      }
+    }
+    @media (min-width: 768px) and (max-width: 1099px) {
+      .splash-bottom-dock {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .splash-features-bar {
+        grid-column: 1 / -1;
+      }
+      .splash-join-btn {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+
+  </style>
+</head>
+<body class="min-h-screen bg-[#08070b] text-zinc-100 antialiased selection:bg-amber-400/30 selection:text-amber-100">
+
+  <!-- ============================================================
+       AAA ESPORTS FIRST STARTING PAGE (Original Maya & Kai Key Art)
+       ============================================================ -->
+  <section id="splash-landing" aria-label="Welcome to RPS Arena">
+    <picture class="splash-bg-picture">
+      <source media="(min-width: 768px)" srcset="assets/splash/hero-wide.jpg" />
+      <img src="assets/splash/hero-mobile.jpg" alt="Maya and Kai in RPS Arena Stadium" class="splash-bg-img" fetchpriority="high" />
+    </picture>
+    <div class="splash-vignette" aria-hidden="true"></div>
+
+    <!-- Top Esports Corner Tags -->
+    <div class="splash-top-bar">
+      <div class="splash-corner-tag">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714a2.25 2.25 0 00.659 1.591L19 14.5M14.25 3.104c.251.023.501.05.75.082"/></svg>
+        <span>AI-Powered<br/>Opponent</span>
+      </div>
+      <div class="splash-corner-tag">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
+        <span>Optional<br/>Hand Tracking</span>
+      </div>
+    </div>
+
+    <!-- Center Title + Glowing Neon RPS Orbs -->
+    <div class="splash-center">
+      <div class="splash-title-group">
+        <svg class="splash-crown" viewBox="0 0 64 44" fill="none" aria-hidden="true">
+          <path d="M6 36L10 12L24 22L32 6L40 22L54 12L58 36H6Z" fill="url(#crownGrad)" stroke="#fef08a" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="8" y="38" width="48" height="4" rx="2" fill="#f59e0b"/>
+          <defs>
+            <linearGradient id="crownGrad" x1="32" y1="6" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#fef08a"/><stop offset="0.55" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="splash-word-top">RPS</div>
+        <div class="splash-word-main">ARENA</div>
+        <div class="splash-word-pro">LIVE AI</div>
+        <div class="splash-sub-rps">ROCK &middot; PAPER &middot; SCISSORS</div>
+        <div class="splash-tagline">Play with Your Real Hand</div>
+      </div>
+
+      <div class="splash-orbs" aria-hidden="true">
+        <div class="splash-orb splash-orb-rock">
+          <span class="splash-orb-emoji">✊</span>
+          <span class="splash-orb-lbl">Rock</span>
+        </div>
+        <div class="splash-orb splash-orb-paper">
+          <span class="splash-orb-emoji">✋</span>
+          <span class="splash-orb-lbl">Paper</span>
+        </div>
+        <div class="splash-orb splash-orb-scissors">
+          <span class="splash-orb-emoji">✌️</span>
+          <span class="splash-orb-lbl">Scissors</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Esports Feature Bar + Join CTA -->
+    <div class="splash-bottom-dock">
+      <div class="splash-features-bar">
+        <div class="splash-feat-item"><span class="splash-feat-icon">🎮</span><span>Manual Play<br/>No Camera</span></div>
+        <div class="splash-feat-item"><span class="splash-feat-icon">📷</span><span>Optional<br/>Hand Tracking</span></div>
+        <div class="splash-feat-item"><span class="splash-feat-icon">🏆</span><span>Best of 3<br/>&amp; Best of 5</span></div>
+        <div class="splash-feat-item"><span class="splash-feat-icon">🎙️</span><span>Real Voice<br/>Opponents</span></div>
+      </div>
+      <button id="btn-join-arena" type="button" onclick="enterArenaFromSplash()" class="splash-join-btn">
+        <span>JOIN THE ARENA</span>
+        <span aria-hidden="true">▶</span>
+      </button>
+      <nav class="splash-secondary-links" aria-label="Explore RPS Arena">
+        <a class="splash-tool-btn" href="training.html">
+          <span class="splash-tool-icon" aria-hidden="true">🎯</span>
+          <span class="splash-tool-copy"><strong>Strategy Lab</strong><small>Train your reads</small></span>
+          <span class="splash-tool-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="splash-tool-btn" href="career.html">
+          <span class="splash-tool-icon" aria-hidden="true">🏅</span>
+          <span class="splash-tool-copy"><strong>Solo Career</strong><small>Track your progress</small></span>
+          <span class="splash-tool-arrow" aria-hidden="true">→</span>
+        </a>
+      </nav>
+    </div>
+  </section>
+
+
+  <!-- Ambient arena glow -- two slow-drifting blurred lights behind the whole
+       app. Pure decoration (aria-hidden, inert), the one atmospheric flourish
+       this build leans on. -->
+  <div class="arena-glow" aria-hidden="true"><span></span><span></span></div>
+
+  <!-- Gentle portrait nudge, short-height landscape only (CSS-driven, see
+       .landscape-hint) -- never blocks interaction with the game below. -->
+  <div class="landscape-hint" aria-hidden="true">
+    <span>📱 Best played in portrait — try rotating your phone upright.</span>
+  </div>
+
+  <!-- ============================================================
+       ONBOARDING: NAME & GENDER -> AI GENDER -> (dismiss into main studio)
+       ============================================================ -->
+  <div id="onboarding-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#050408]/95 backdrop-blur-md px-4">
+    <div class="onboard-card-shell glass-panel rounded-3xl p-5 sm:p-7">
+      <button id="btn-back-to-welcome" type="button" class="onboard-return" onclick="returnToSplash()">
+        <span aria-hidden="true">←</span>
+        <span>Back to welcome screen</span>
+      </button>
+
+      <!-- Step 1: Name & Gender -->
+      <div id="onboard-step-1">
+        <div class="flex items-center gap-3 mb-5">
+          <img src="assets/icons/logo.png" alt="RPS Arena Logo" width="44" height="44" class="w-11 h-11 rounded-xl object-contain shadow-lg shadow-amber-950/50 shrink-0" />
+          <div>
+            <h1 class="font-serif text-xl font-semibold tracking-wide text-amber-50 leading-none">Welcome to RPS Arena</h1>
+            <p class="text-[10px] uppercase tracking-[0.22em] text-amber-200/65 mt-0.5">Rock · Paper · Scissors · Live Camera AI</p>
+          </div>
+        </div>
+
+        <label class="block text-xs font-medium text-zinc-300 mb-1.5">What should we call you?</label>
+        <input id="onboard-name" type="text" maxlength="24" placeholder="Your name" autocomplete="off"
+               class="w-full bg-zinc-900/95 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-400/60 mb-4" />
+
+        <label class="block text-xs font-medium text-zinc-300 mb-1.5">How do you identify?</label>
+        <div class="grid grid-cols-2 gap-2 mb-6" id="onboard-gender-grid">
+          <button data-gender="female" class="onboard-gender-btn px-3 py-2.5 rounded-xl border border-white/15 bg-white/[0.03] hover:border-amber-300/50 text-sm text-zinc-200 transition-all">Woman</button>
+          <button data-gender="male" class="onboard-gender-btn px-3 py-2.5 rounded-xl border border-white/15 bg-white/[0.03] hover:border-amber-300/50 text-sm text-zinc-200 transition-all">Man</button>
+          <button data-gender="nonbinary" class="onboard-gender-btn px-3 py-2.5 rounded-xl border border-white/15 bg-white/[0.03] hover:border-amber-300/50 text-sm text-zinc-200 transition-all">Non-binary</button>
+          <button data-gender="unspecified" class="onboard-gender-btn px-3 py-2.5 rounded-xl border border-white/15 bg-white/[0.03] hover:border-amber-300/50 text-sm text-zinc-200 transition-all">Prefer not to say</button>
+        </div>
+
+        <button id="onboard-continue" disabled
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-zinc-950 font-semibold text-sm shadow-xl disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+          Continue
+        </button>
+      </div>
+
+      <!-- Step 2: Choose AI opponent (Portrait Face Cards + Single-Line Brief) -->
+      <div id="onboard-step-2" class="hidden">
+        <h2 class="font-serif text-xl sm:text-2xl font-semibold text-amber-50 mb-1">Choose your AI opponent</h2>
+        <p id="onboard-step-2-sub" class="text-xs sm:text-sm text-zinc-400 mb-4 sm:mb-5">Pick who you'd like to challenge.</p>
+
+        <div class="char-select-grid">
+          <button type="button" data-character="maya" class="onboard-char-btn onboard-char-card">
+            <div class="onboard-char-photo-wrap">
+              <img src="assets/avatar/maya/idle.jpg" alt="Maya portrait" class="onboard-char-photo" loading="eager" />
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
+              <span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.95)] ring-2 ring-black/40"></span>
+            </div>
+            <div class="onboard-char-info">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-serif text-base sm:text-lg font-semibold text-white leading-tight">Maya</span>
+                <span class="text-[9px] sm:text-[10px] uppercase tracking-wider text-emerald-300 font-semibold shrink-0">Strategy</span>
+              </div>
+              <p class="onboard-char-brief" title="Calm tactician who reads your patterns.">Calm tactician · reads patterns</p>
+            </div>
+          </button>
+
+          <button type="button" data-character="kai" class="onboard-char-btn onboard-char-card">
+            <div class="onboard-char-photo-wrap">
+              <img src="assets/avatar/kai/idle.jpg" alt="Kai portrait" class="onboard-char-photo" loading="eager" />
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
+              <span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-indigo-400 shadow-[0_0_10px_rgba(129,140,248,0.95)] ring-2 ring-black/40"></span>
+            </div>
+            <div class="onboard-char-info">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-serif text-base sm:text-lg font-semibold text-white leading-tight">Kai</span>
+                <span class="text-[9px] sm:text-[10px] uppercase tracking-wider text-amber-300 font-semibold shrink-0">Arcade</span>
+              </div>
+              <p class="onboard-char-brief" title="High-energy rival with fast reflexes.">High-energy rival · fast reflexes</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Choose Match Format (center-below opponent cards) -->
+        <div class="onboard-match-section">
+          <div class="onboard-match-heading">Choose Match</div>
+          <div class="onboard-match-grid" role="group" aria-label="Choose match format">
+            <button type="button" class="onboard-match-card fmt-active" data-format="3" aria-pressed="true" onclick="setMatchFormat(3)">
+              <span class="omc-title">Best of 3</span>
+              <span class="omc-desc">First to 2 wins</span>
+            </button>
+            <button type="button" class="onboard-match-card" data-format="5" aria-pressed="false" onclick="setMatchFormat(5)">
+              <span class="omc-title">Best of 5</span>
+              <span class="omc-desc">First to 3 wins</span>
+            </button>
+            <button type="button" class="onboard-match-card" data-format="0" aria-pressed="false" onclick="setMatchFormat(0)">
+              <span class="omc-title">Endless</span>
+              <span class="omc-desc">Nonstop streak</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="onboard-back" class="mt-3.5 sm:mt-4 text-xs text-zinc-500 hover:text-zinc-300 transition-colors">&larr; Back</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- One-time coach-mark pointing at the customization panel, shown right after step 2 -->
+  <div id="onboard-coachmark" class="hidden">
+    <div class="glass-pill rounded-full px-3.5 py-2 border border-amber-300/40 shadow-xl flex items-center justify-center gap-2 text-center">
+      <span class="text-sm leading-none">⚡</span>
+      <p id="onboard-coachmark-text" class="text-[11px] text-zinc-200 leading-tight">Tap <strong>Start Match</strong> · Turn on <strong>Auto Mode</strong> for hands-free play</p>
+    </div>
+  </div>
+
+  <!-- Locks the RPS action bar + camera panel until onboarding is dismissed -->
+  <button id="start-match-btn" class="hidden fixed bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-rose-600 text-zinc-950 font-semibold text-sm shadow-2xl shadow-amber-950/50 flex items-center gap-2 active:scale-95 transition-all">
+    <span>Start Match</span>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+  </button>
+
+
+  <!-- Main Responsive Split Workspace -->
+  <div class="app-layer flex flex-col lg:flex-row min-h-screen w-full max-w-[1680px] mx-auto">
+
+    <!-- ============================================================
+         LEFT / CENTER: PHOTOREALISTIC CANVAS PORTRAIT & RPS ARENA
+         ============================================================ -->
+    <main id="game-main" class="relative flex-1 flex flex-col justify-between bg-[#0c0910] overflow-hidden">
+
+      <!-- TOP HUD BAR: Brand, Character Switcher, Audio Ready Badge & Scoreboard
+           Two stable rows at every width -- identity+score, then a toolbar --
+           rather than one row that reflows awkwardly between breakpoints. -->
+      <header id="arena-header" class="relative z-20 flex items-center justify-between gap-2 px-3 sm:px-6 pt-3 pb-1.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <!-- Back to setup (shown only during active match) -->
+          <button id="btn-back-to-setup" onclick="exitToSetup()" aria-label="Back to setup" class="hidden shrink-0 items-center justify-center p-1.5 rounded-full hover:bg-white/10 text-zinc-300 hover:text-amber-200 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+
+          <!-- RPS Logo = Sidebar Menu Button (always accessible) -->
+          <button id="btn-logo-menu" type="button" onclick="toggleSettingsPanel()" aria-label="Open menu and settings" aria-expanded="false" class="logo-menu-btn">
+            <span class="logo-img-wrap">
+              <img src="assets/icons/logo.png" alt="RPS Arena Logo" width="38" height="38" class="logo-img" />
+              <span class="logo-menu-badge" aria-hidden="true">☰</span>
+            </span>
+            <span id="brand-title-wrap" class="brand-title-wrap">
+              <span class="brand-title">RPS <em class="brand-accent">Arena</em></span>
+              <span class="brand-sub">Tap logo for menu</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Compact Official Scoreboard -->
+        <div id="hud-scoreboard" class="hud-scoreboard glass-pill">
+          <div class="hud-score-col">
+            <div class="hud-score-lbl">You</div>
+            <div id="score-player" class="hud-score-val text-emerald-300">0</div>
+          </div>
+          <span class="hud-vs">vs</span>
+          <div class="hud-score-col">
+            <div id="score-opp-label" class="hud-score-lbl">Maya</div>
+            <div id="score-opp" class="hud-score-val text-amber-300">0</div>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="hud-score-col">
+            <div class="hud-score-lbl">Streak</div>
+            <div id="score-streak" class="hud-score-val text-zinc-100 flex items-center justify-center gap-0.5">
+              <span>0</span><span class="text-amber-400 text-[10px]">★</span>
+            </div>
+          </div>
+          <div id="history-chips" class="hidden sm:flex items-center gap-1 pl-1.5 border-l border-white/10"></div>
+          <button onclick="resetScores()" title="Reset Score" aria-label="Reset Score" class="hud-reset-btn">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Hidden legacy hooks for seamless compatibility -->
+        <div id="char-quick-toggle" class="hidden">
+          <button id="hud-btn-maya" onclick="selectCharacter('maya')"></button>
+          <button id="hud-btn-kai" onclick="selectCharacter('kai')"></button>
+        </div>
+        <button id="btn-change-dress" onclick="cycleHumanDress()" class="hidden"></button>
+      </header>
+
+      <!-- Match countdown/result stays visible whichever phone panel is selected. -->
+      <div id="match-banner" role="status" aria-live="polite" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none w-[92%] max-w-sm px-2 sm:w-auto sm:max-w-none sm:px-0 sm:whitespace-nowrap">
+        <div id="match-banner-inner" class="glass-pill px-6 py-2.5 rounded-full border border-amber-300/45 shadow-2xl flex items-center gap-3">
+          <span id="match-banner-text" class="font-serif text-base sm:text-lg md:text-xl font-semibold tracking-wide text-amber-100 text-center">Rock...</span>
+          <div id="match-result-details" class="hidden w-full">
+            <div class="match-result-moves">
+              <div class="match-result-side">
+                <span>You</span>
+                <strong id="match-player-move">—</strong>
+              </div>
+              <span class="match-result-vs">vs</span>
+              <div class="match-result-side">
+                <span id="match-opponent-label">AI</span>
+                <strong id="match-opponent-move">—</strong>
+              </div>
+            </div>
+            <p id="match-result-outcome"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER STAGE & CAMERA WORKSPACE: Responsive Side-by-Side on Desktop/Web, Stacked on Mobile -->
+      <section id="arena-workspace" data-active-tab="character" class="relative flex-1 flex flex-col lg:flex-row items-center justify-center gap-6 px-3 sm:px-6 py-4 overflow-y-auto">
+
+        <div class="mobile-arena-tabs" role="group" aria-label="Choose arena view">
+          <button type="button" class="mobile-arena-tab" aria-pressed="true" aria-controls="character-stage" onclick="selectArenaTab('character')">Character</button>
+          <button type="button" class="mobile-arena-tab" aria-pressed="false" aria-controls="camera-stage" onclick="selectArenaTab('camera')">Camera &amp; Play</button>
+        </div>
+
+        <!-- Left Column: AI Character Portrait Stage -->
+        <div id="character-stage" class="relative flex flex-col items-center justify-center w-full lg:w-1/2 max-w-[490px] sm:max-w-[520px]">
+
+          <!-- Character Portrait Editorial Nameplate (Positioned cleanly on top, outside the avatar box) -->
+          <div id="character-nameplate" class="w-full flex items-center justify-between mb-2 px-2 z-20">
+            <div class="flex flex-col">
+              <span id="stage-char-role" class="text-[10px] uppercase tracking-[0.28em] text-amber-300/85">Strategy Pro</span>
+              <h2 id="stage-char-name" class="font-serif text-2xl sm:text-3xl font-semibold text-white/95 leading-tight drop-shadow">Maya</h2>
+            </div>
+            <span id="stage-style-label" class="text-xs text-amber-100/70 px-3 py-1 rounded-full glass-pill border border-amber-300/20">Sage Casual Blazer</span>
+          </div>
+
+          <!-- High-DPI Canvas Container (Aspect Ratio 900:1100) -->
+          <div id="canvas-stage-wrapper" class="relative w-full max-h-[62vh] lg:max-h-[72vh] aspect-[900/1100] flex items-center justify-center select-none rounded-3xl overflow-hidden shadow-[0_28px_70px_rgba(0,0,0,0.85)] border border-amber-200/15">
+            <canvas id="portrait-canvas" width="900" height="1100" class="w-full h-full block"></canvas>
+
+            <!-- Subtle Bottom Gradient Vignette inside Canvas Frame -->
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#08070b]/85 via-[#08070b]/30 to-transparent"></div>
+          </div>
+
+          <!-- Bottom Overlay: Live Subtitle Toast, 16-Bar Audio Visualizer & Play
+               Melodious Voice Button -->
+          <div id="voice-caption-overlay" class="absolute bottom-3 left-4 right-4 z-30 flex items-end justify-between gap-2.5 pointer-events-none">
+            <!-- Subtitle & 16-Bar Frequency Visualizer -->
+            <div id="subtitle-toast" class="transition-all duration-300 opacity-100 translate-y-0 flex-1 min-w-0">
+              <div class="glass-pill rounded-2xl px-3 py-2 flex items-center gap-2.5 border border-amber-200/25 shadow-2xl">
+                <div id="voice-visualizer" class="flex items-end gap-[2px] h-4 shrink-0 pb-0.5">
+                  <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                  <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span id="subtitle-speaker" class="text-[9px] uppercase tracking-[0.18em] text-amber-300 font-semibold">Maya</span>
+                    <span id="subtitle-mood-tag" class="text-[8px] px-1 py-0.2 rounded bg-amber-400/15 text-amber-200/90 font-mono">Browser Speech</span>
+                  </div>
+                  <p id="subtitle-text" class="text-[11px] text-zinc-100 leading-snug italic truncate">“Ready for a fair match! Tap Speak or pick your move.”</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prominent On-Stage Melodious Voice Trigger -->
+            <button onclick="playFeaturedVoice()" class="pointer-events-auto px-3 py-2 rounded-full glass-pill border border-amber-300/55 hover:border-amber-300 bg-gradient-to-r from-amber-500/25 to-rose-500/20 text-amber-100 text-[11px] font-semibold shadow-xl flex items-center justify-center gap-1.5 transition-all active:scale-95 shrink-0">
+              <svg class="w-3.5 h-3.5 text-amber-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+              <span>Speak</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column (or Stacked on Mobile): Camera & Player Controls aligned to Avatar level -->
+        <div id="camera-stage" class="flex flex-col items-center justify-center w-full lg:w-1/2 max-w-[490px] sm:max-w-[520px] gap-3">
+
+
+
+          <!-- Locked until onboarding's Start Match button is pressed -->
+          <div id="game-controls-lock" class="w-full flex flex-col items-center gap-3 opacity-40 pointer-events-none grayscale-[0.4] transition-all duration-500">
+
+            <div class="play-mode-switch" role="group" aria-label="Choose how to play">
+              <button id="btn-mode-manual" type="button" class="play-mode-btn" aria-pressed="true" onclick="setPlayMode('manual')">🎮 Manual · No camera</button>
+              <button id="btn-mode-camera" type="button" class="play-mode-btn" aria-pressed="false" onclick="setPlayMode('camera')">📷 Camera gestures</button>
+            </div>
+            <p id="play-mode-note" class="play-mode-note">No camera or permission needed. Choose your move below.</p>
+
+            <!-- Real AI Camera Gesture Mode -->
+            <div id="cam-panel" class="hidden w-full glass-panel rounded-3xl p-3.5 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h3 class="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-zinc-400 font-semibold">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-2.834A.75.75 0 0121.5 8.3v7.4a.75.75 0 01-1.03.634L15.75 13.5M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-7.5A2.25 2.25 0 0013.5 6.75h-9A2.25 2.25 0 002.25 9v7.5a2.25 2.25 0 002.25 2.25z"/></svg>
+                  Your Camera
+                </h3>
+                <span id="cam-engine" class="px-2 py-0.5 rounded-full bg-white/10 text-zinc-200 font-mono text-[11px]" title="Neural = trained model answered. Fallback = MediaPipe geometry engine stepped in because the model was unsure.">—</span>
+              </div>
+
+              <!-- Webcam feed container matching avatar level and aspect ratio -->
+              <div id="cam-feed" class="relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-2xl overflow-hidden bg-black/60 border border-white/10">
+                <div id="auto-lock-bar" aria-hidden="true"><div id="auto-lock-bar-fill"></div></div>
+                <div id="cam-idle-placeholder" class="cam-idle-placeholder">
+                  <svg class="w-6 h-6 opacity-60" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-2.834A.75.75 0 0121.5 8.3v7.4a.75.75 0 01-1.03.634L15.75 13.5M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-7.5A2.25 2.25 0 0013.5 6.75h-9A2.25 2.25 0 002.25 9v7.5a2.25 2.25 0 002.25 2.25z"/></svg>
+                  <span class="cam-idle-label">Camera Off</span>
+                </div>
+                <video id="cam-video" autoplay playsinline muted class="hidden w-full h-full object-cover [transform:scaleX(-1)]"></video>
+                <canvas id="cam-overlay" class="absolute inset-0 w-full h-full [transform:scaleX(-1)]"></canvas>
+                <!-- Live reading overlay -->
+                <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 pointer-events-none">
+                  <span id="cam-gesture" class="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-sm text-amber-200 font-mono text-xs border border-amber-300/25">NONE</span>
+                  <span id="cam-confidence" class="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-sm text-zinc-200 font-mono text-xs border border-white/15">0%</span>
+                </div>
+              </div>
+
+              <p id="vision-status" class="text-[11px] text-zinc-400 text-center">Loading camera AI…</p>
+
+              <div class="flex gap-1.5">
+                <button id="btn-enable-cam" onclick="enableCamera()" class="flex-1 px-2.5 py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/35 text-amber-100 text-[11px] font-semibold transition-all">Enable Camera</button>
+                <button id="btn-disable-cam" onclick="disableCamera()" class="hidden flex-1 px-2.5 py-2.5 rounded-xl bg-rose-400/10 hover:bg-rose-400/20 border border-rose-300/35 text-rose-100 text-[11px] font-semibold transition-all">Camera Off</button>
+                <button id="btn-auto-mode" onclick="toggleAutoPlay()" aria-pressed="false" title="Automatically starts each round when your hand is recognized, and starts the next round right after the character finishes speaking" class="flex-1 px-2.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-zinc-100 text-[11px] font-semibold transition-all">⚡ Auto: OFF</button>
+                <button id="btn-cam-throw" onclick="handleCameraThrow()" class="flex-1 px-2.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-zinc-100 text-[11px] font-semibold transition-all">Throw! 📷</button>
+              </div>
+            </div>
+
+            <!-- Playable Rock-Paper-Scissors Action Bar -->
+            <div id="manual-rps-bar" class="hidden w-full glass-panel rounded-3xl p-2.5 sm:p-3 flex items-center justify-between gap-2.5 sm:gap-3">
+              <button id="play-rock" onclick="handleThrow('rock')" class="rps-btn rps-btn-rock flex-1 rounded-2xl py-3 px-3 flex flex-col sm:flex-row items-center justify-center gap-2 text-zinc-100">
+                <span class="move-icon w-9 h-9 rounded-xl border flex items-center justify-center">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V8a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v1"/><path d="M13 9V7a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v3"/><path d="M8 10V9a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a6 6 0 0 0 6 6h4a6 6 0 0 0 6-6v-3a2 2 0 0 0-2-2h-2"/></svg>
+                </span>
+                <div class="text-center sm:text-left">
+                  <div class="text-sm font-semibold leading-tight">Rock</div>
+                  <div class="text-[10px] text-zinc-400 hidden sm:block">Crushes Scissors</div>
+                </div>
+              </button>
+
+              <button id="play-paper" onclick="handleThrow('paper')" class="rps-btn rps-btn-paper flex-1 rounded-2xl py-3 px-3 flex flex-col sm:flex-row items-center justify-center gap-2 text-zinc-100">
+                <span class="move-icon w-9 h-9 rounded-xl border flex items-center justify-center">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V5a2 2 0 0 0-4 0v9"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.4L3.3 15.8a2 2 0 0 1 2.9-2.8L8 15"/></svg>
+                </span>
+                <div class="text-center sm:text-left">
+                  <div class="text-sm font-semibold leading-tight">Paper</div>
+                  <div class="text-[10px] text-zinc-400 hidden sm:block">Covers Rock</div>
+                </div>
+              </button>
+
+              <button id="play-scissors" onclick="handleThrow('scissors')" class="rps-btn rps-btn-scissors flex-1 rounded-2xl py-3 px-3 flex flex-col sm:flex-row items-center justify-center gap-2 text-zinc-100">
+                <span class="move-icon w-9 h-9 rounded-xl border flex items-center justify-center">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                </span>
+                <div class="text-center sm:text-left">
+                  <div class="text-sm font-semibold leading-tight">Scissors</div>
+                  <div class="text-[10px] text-zinc-400 hidden sm:block">Cuts Paper</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Footer container placeholder for padding when needed -->
+      <footer class="relative z-20 px-4 sm:px-6 pb-2"></footer>
+    </main>
+
+    <!-- ============================================================
+         SETTINGS PANEL: VICE CITY WARDROBE, COLOR & MELODIOUS VOICE STUDIO
+         Hidden off-screen by default; opened via the header's Settings
+         button, closed via its own close button, the backdrop, or Escape.
+         ============================================================ -->
+    <div id="settings-backdrop" onclick="closeSettingsPanel()" class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-sm" aria-hidden="true"></div>
+
+    <aside id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-panel-title"
+           class="settings-panel fixed top-0 right-0 z-50 bg-[#0d0a12] border-l border-amber-200/10 shadow-[-24px_0_70px_rgba(0,0,0,0.65)] flex flex-col translate-x-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+           style="height: 100vh; height: 100dvh; padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px);">
+
+      <!-- Official RPS Arena Sidebar Menu Header -->
+      <div class="shrink-0 flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <img src="assets/icons/logo.png" alt="" width="28" height="28" class="w-7 h-7 rounded-lg object-contain" />
+          <div>
+            <h2 id="settings-panel-title" class="font-serif text-lg font-semibold tracking-wide text-amber-50 leading-none">RPS Arena</h2>
+            <span class="text-[10px] uppercase tracking-[0.18em] text-amber-300/75">Game Menu</span>
+          </div>
+        </div>
+        <button onclick="closeSettingsPanel()" aria-label="Close menu" class="p-2 -mr-2 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-zinc-100 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+
+        <!-- 0. Quick Menu Actions (Day/Night, Sound, How to Play, History) -->
+        <div class="sidebar-quick-grid">
+          <button id="btn-theme-toggle" type="button" onclick="toggleDayNightTheme()" class="sidebar-quick-btn">
+            <span id="hud-theme-icon" class="sq-icon">🌙</span>
+            <span id="hud-theme-label" class="sq-label">Night Mode</span>
+          </button>
+          <button id="btn-quick-mute" type="button" onclick="toggleQuickMute()" aria-pressed="false" class="sidebar-quick-btn">
+            <span class="sq-icon">🔊</span>
+            <span class="sq-label">Sound On</span>
+          </button>
+          <button id="btn-how-to-play" type="button" onclick="closeSettingsPanel(); openGameInfo('how-to-play');" class="sidebar-quick-btn">
+            <span class="sq-icon">📖</span>
+            <span class="sq-label">How to Play</span>
+          </button>
+          <button id="btn-match-history" type="button" onclick="closeSettingsPanel(); openGameInfo('history');" class="sidebar-quick-btn">
+            <span class="sq-icon">🏆</span>
+            <span class="sq-label">History</span>
+          </button>
+          <a href="training.html" class="sidebar-quick-btn">
+            <span class="sq-icon">🎯</span>
+            <span class="sq-label">Strategy Lab</span>
+          </a>
+          <a href="career.html" class="sidebar-quick-btn">
+            <span class="sq-icon">🏅</span>
+            <span class="sq-label">My Career</span>
+          </a>
+        </div>
+
+        <!-- 1. Match Format -->
+        <div class="pt-4 border-t border-white/10 space-y-2.5">
+          <h3 class="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300/90">Match Format</h3>
+          <div class="sidebar-match-grid" role="group" aria-label="Match format">
+            <button type="button" class="match-fmt-btn fmt-active" data-format="3" onclick="setMatchFormat(3)">
+              <span class="block font-semibold">Best of 3</span>
+              <span class="block text-[9px] opacity-75">First to 2</span>
+            </button>
+            <button type="button" class="match-fmt-btn" data-format="5" onclick="setMatchFormat(5)">
+              <span class="block font-semibold">Best of 5</span>
+              <span class="block text-[9px] opacity-75">First to 3</span>
+            </button>
+            <button type="button" class="match-fmt-btn" data-format="0" onclick="setMatchFormat(0)">
+              <span class="block font-semibold">Endless</span>
+              <span class="block text-[9px] opacity-75">Nonstop</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Gameplay & Mode -->
+        <div class="pt-4 border-t border-white/10 space-y-3">
+          <h3 class="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300/90">Gameplay</h3>
+
+          <div class="flex items-center justify-between gap-2">
+            <label for="difficulty" class="text-xs text-zinc-300 font-medium">AI Difficulty</label>
+            <select id="difficulty" class="glass-pill rounded-full px-3.5 py-1.5 text-xs font-medium text-zinc-200 bg-transparent border border-white/10 focus:outline-none focus:border-amber-300/50">
+              <option value="easy">Easy</option>
+              <option value="adaptive" selected>Adaptive</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-white/10 bg-white/[0.03]">
+            <div>
+              <div class="text-xs font-semibold text-zinc-100">⚡ Auto-Play Mode</div>
+              <p class="text-[10px] text-zinc-400 mt-0.5 leading-snug">Auto-starts each round on hand sign &amp; continues after voice stops.</p>
+            </div>
+            <button id="settings-auto-toggle" onclick="toggleAutoPlay()" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/5 text-xs font-semibold text-zinc-200 transition-all">OFF</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-zinc-300 font-medium">Appearance</span>
+            <div class="flex items-center p-1 rounded-full glass-pill">
+              <button id="theme-btn-night" onclick="setDayNightTheme('night')" class="px-3 py-1 rounded-full text-[11px] font-semibold transition-all">🌙 Night</button>
+              <button id="theme-btn-day" onclick="setDayNightTheme('day')" class="px-3 py-1 rounded-full text-[11px] font-semibold transition-all">☀️ Day</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Opponent -->
+        <div class="pt-4 border-t border-white/10 space-y-2.5">
+          <h3 class="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300/90">Opponent</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="card-maya" onclick="selectCharacter('maya')" class="p-2.5 rounded-2xl border text-left transition-all flex items-center gap-2.5">
+              <img src="assets/avatar/maya/idle.jpg" alt="Maya" class="w-10 h-10 rounded-full object-cover object-top shrink-0 border border-emerald-400/40" />
+              <div class="min-w-0">
+                <div class="font-serif text-base font-semibold text-white leading-tight truncate">Maya</div>
+                <div class="text-[10px] text-zinc-400 truncate">Strategy Pro</div>
+              </div>
+            </button>
+
+            <button id="card-kai" onclick="selectCharacter('kai')" class="p-2.5 rounded-2xl border text-left transition-all flex items-center gap-2.5">
+              <img src="assets/avatar/kai/idle.jpg" alt="Kai" class="w-10 h-10 rounded-full object-cover object-top shrink-0 border border-indigo-400/40" />
+              <div class="min-w-0">
+                <div class="font-serif text-base font-semibold text-white leading-tight truncate">Kai</div>
+                <div class="text-[10px] text-zinc-400 truncate">Arcade Rival</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Audio & Music -->
+        <div class="pt-4 border-t border-white/10 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300/90">Audio</h3>
+            <button id="mute-btn" onclick="toggleMute()" class="px-3 py-1 rounded-full text-[11px] font-medium border border-white/15 bg-white/5 hover:bg-white/10 text-zinc-200 flex items-center gap-1.5 transition-all">
+              <span id="mute-icon">🔊</span>
+              <span id="mute-label">Voice On</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] mb-1.5">
+              <span class="text-zinc-400">Voice &amp; SFX Volume</span>
+              <span id="vol-val" class="text-amber-300 font-mono">85%</span>
+            </div>
+            <input id="vol-slider" type="range" min="0.15" max="1.00" step="0.05" value="0.85" oninput="updateVoiceParams()" class="studio-slider" />
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="text-[11px] text-zinc-400">Background Music</div>
+            <div class="grid grid-cols-1 gap-1.5" id="music-grid"><!-- populated by onboarding.js --></div>
+            <div class="pt-1">
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-zinc-400">Music Volume</span>
+                <span id="music-vol-val" class="text-amber-300 font-mono">35%</span>
+              </div>
+              <input id="music-vol-slider" type="range" min="0" max="1" step="0.05" value="0.35" class="studio-slider" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Clean Official Footer -->
+      <div class="shrink-0 flex items-center justify-between gap-2 px-5 py-3 border-t border-white/10" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));">
+        <button onclick="resetScores(); closeSettingsPanel();" class="px-3.5 py-2 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-zinc-300 transition-all">Reset Score</button>
+        <span class="text-[10px] text-zinc-500">RPS Arena v1.6</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Trained Gesture-Recognition Model Info Modal -->
+  <div id="model-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
+    <div class="glass-panel rounded-3xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto">
+      <h2 class="font-serif text-xl font-semibold text-amber-50 mb-3">How the gesture model works</h2>
+      <div id="model-info-body" class="text-xs text-zinc-300 space-y-2">Loading…</div>
+      <button onclick="document.getElementById('model-modal').classList.add('hidden')" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-zinc-950 font-semibold text-sm">Close</button>
+    </div>
+  </div>
+
+  <div id="game-info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm px-4" onclick="if (event.target === this) closeGameInfo()">
+    <section class="glass-panel rounded-3xl p-5 sm:p-6 w-full max-w-lg" role="dialog" aria-modal="true" aria-labelledby="game-info-title">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <h2 id="game-info-title" class="font-serif text-xl font-semibold text-amber-50">Game Guide</h2>
+        <button id="game-info-close" onclick="closeGameInfo()" aria-label="Close game guide" class="shrink-0 p-2 rounded-xl hover:bg-white/10 text-zinc-300">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mb-4" role="group" aria-label="Game guide sections">
+        <button id="game-info-tab-how" class="game-info-tab px-3 py-2 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-semibold text-zinc-300 transition-all" aria-pressed="true" onclick="selectGameInfoSection('how-to-play')">How to Play</button>
+        <button id="game-info-tab-history" class="game-info-tab px-3 py-2 rounded-xl border border-white/10 bg-white/[0.03] text-xs font-semibold text-zinc-300 transition-all" aria-pressed="false" onclick="selectGameInfoSection('history')">Round History</button>
+      </div>
+
+      <div id="game-info-how-to-play" class="game-info-content">
+        <p class="text-sm text-zinc-300 leading-relaxed">Play a round using your camera gesture or the manual buttons. The AI reveals its move after the countdown.</p>
+        <ol class="game-rule-list">
+          <li><strong class="text-amber-200">Rock</strong> beats Scissors.</li>
+          <li><strong class="text-sky-200">Paper</strong> beats Rock.</li>
+          <li><strong class="text-rose-200">Scissors</strong> beats Paper.</li>
+          <li>Matching moves are a draw. Wins and losses update the scoreboard; draws do not change it.</li>
+          <li>Choose <strong class="text-amber-200">Manual · No camera</strong> to play with buttons. It is the default and never asks for camera permission.</li>
+          <li>Want gesture play? Choose <strong class="text-amber-200">Camera gestures</strong>, then enable the camera when you are ready.</li>
+        </ol>
+      </div>
+
+      <div id="game-info-history" class="game-info-content hidden">
+        <p id="match-history-summary" class="text-[11px] text-zinc-400">0 rounds · 0 wins · 0 losses · 0 draws</p>
+        <ol id="match-history-list" class="history-list">
+          <li class="history-empty">Your completed rounds will appear here.</li>
+        </ol>
+        <p class="text-[10px] text-zinc-500 mt-3">The latest 50 rounds are kept for this browser session. Resetting the score does not clear them.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings panel open/close -- a small, self-contained script with no
+       dependency on (and no effect on) the game/character engine below. -->
+  <script>
+    // #settings-panel/#settings-backdrop live inside .app-layer, which sets
+    // z-index:10 and so caps the *whole subtree* at that stacking level --
+    // their own z-50/z-40 only order them against each other, not against
+    // anything outside .app-layer. #start-match-btn and #onboard-coachmark
+    // are fixed-position siblings of .app-layer itself (outside it) with
+    // z-40 in the root stacking context, so without this they'd always
+    // paint on top of the open drawer and cover its controls. Hide them
+    // while the drawer is open and restore only the ones that were actually
+    // showing beforehand (so this never makes them reappear mid-match,
+    // when they're deliberately hidden).
+    function openSettingsPanel() {
+      document.getElementById('settings-panel').classList.remove('translate-x-full');
+      document.getElementById('settings-backdrop').classList.remove('hidden');
+      document.getElementById('btn-logo-menu')?.setAttribute('aria-expanded', 'true');
+      [document.getElementById('onboard-coachmark'), document.getElementById('start-match-btn')].forEach((el) => {
+        if (el && !el.classList.contains('hidden')) {
+          el.dataset.hiddenForSettings = '1';
+          el.classList.add('hidden');
+        }
+      });
+    }
+    function closeSettingsPanel() {
+      document.getElementById('settings-panel').classList.add('translate-x-full');
+      document.getElementById('settings-backdrop').classList.add('hidden');
+      document.getElementById('btn-logo-menu')?.setAttribute('aria-expanded', 'false');
+      [document.getElementById('onboard-coachmark'), document.getElementById('start-match-btn')].forEach((el) => {
+        if (el && el.dataset.hiddenForSettings) {
+          delete el.dataset.hiddenForSettings;
+          el.classList.remove('hidden');
+        }
+      });
+    }
+    function toggleSettingsPanel() {
+      const isOpen = !document.getElementById('settings-panel').classList.contains('translate-x-full');
+      if (isOpen) { closeSettingsPanel(); } else { openSettingsPanel(); }
+    }
+    let gameInfoTrigger = null;
+    function selectArenaTab(tab) {
+      const workspace = document.getElementById('arena-workspace');
+      workspace.dataset.activeTab = tab;
+      workspace.querySelectorAll('.mobile-arena-tab').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.getAttribute('aria-controls') === `${tab}-stage`));
+      });
+    }
+    function selectGameInfoSection(section) {
+      const showHistory = section === 'history';
+      document.getElementById('game-info-how-to-play').classList.toggle('hidden', showHistory);
+      document.getElementById('game-info-history').classList.toggle('hidden', !showHistory);
+      document.getElementById('game-info-tab-how').setAttribute('aria-pressed', String(!showHistory));
+      document.getElementById('game-info-tab-history').setAttribute('aria-pressed', String(showHistory));
+    }
+    function openGameInfo(section = 'how-to-play') {
+      gameInfoTrigger = document.activeElement;
+      selectGameInfoSection(section);
+      document.getElementById('game-info-modal').classList.remove('hidden');
+      document.getElementById('game-info-close').focus();
+    }
+    function closeGameInfo() {
+      document.getElementById('game-info-modal').classList.add('hidden');
+      if (gameInfoTrigger && typeof gameInfoTrigger.focus === 'function') gameInfoTrigger.focus();
+      gameInfoTrigger = null;
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeSettingsPanel();
+        closeGameInfo();
+      }
+    });
+  </script>
+
+  <!-- Light haptic tap feedback -- a short buzz on every button press,
+       Android Chrome only (Vibration API; iOS Safari has no equivalent, so
+       this is a silent no-op there, never a requirement for play). Fully
+       isolated: a delegated listener with no dependency on, or effect on,
+       the game/character engine below. -->
+  <script>
+    if ('vibrate' in navigator) {
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) {
+          try { navigator.vibrate(8); } catch (err) { /* ignore */ }
+        }
+      }, { passive: true });
+    }
+  </script>
+
+  <!-- ============================================================
+       APPLICATION ENGINE:
+       1. HIGH-DPI 900x1100 PHOTOREALISTIC PORTRAIT & HAND CANVAS RENDERER,
+          MELODIOUS/ELEVENLABS/BROWSER VOICE, REAL SFX & GENERATIVE MUSIC
+          (js/character-engine.js -- classic script, exposes globals)
+       2. HYBRID GESTURE-RECOGNITION ENGINE + ADAPTIVE OPPONENT
+          (js/app.js -- ES module, imports js/hybridClassifier.js, which
+          wraps js/classifier.js [trained model, primary] and
+          js/ruleBasedClassifier.js [MediaPipe geometry, fallback] + js/ai.js)
+       3. ONBOARDING FLOW (js/onboarding.js -- runs last)
+       ============================================================ -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.21.0/dist/tf.min.js"></script>
+  <script src="js/studio-voice-tracks.js"></script>
+  <script src="js/progression.js"></script>
+  <script src="js/character-engine.js"></script>
+  <script type="module" src="js/app.js"></script>
+  <script src="js/onboarding.js"></script>
+
+  <!-- Production Keyboard Shortcuts & Offline Indicator -->
+  <div id="app-toast" role="status" aria-live="polite" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass-pill border border-amber-300/40 text-xs text-amber-100 shadow-2xl pointer-events-none"></div>
+  <script>
+    (function () {
+      function applyTheme(mode) {
+        const isDay = mode === 'day';
+        document.documentElement.dataset.theme = isDay ? 'day' : 'night';
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', isDay ? '#f3efe7' : '#08070b');
+        const icon = document.getElementById('hud-theme-icon');
+        const label = document.getElementById('hud-theme-label');
+        if (icon) icon.textContent = isDay ? '☀️' : '🌙';
+        if (label) label.textContent = isDay ? 'Day' : 'Night';
+        const btnNight = document.getElementById('theme-btn-night');
+        const btnDay = document.getElementById('theme-btn-day');
+        if (btnNight && btnDay) {
+          btnNight.className = !isDay
+            ? 'px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/40 transition-all'
+            : 'px-3 py-1 rounded-full text-[11px] font-medium text-zinc-400 transition-all';
+          btnDay.className = isDay
+            ? 'px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-900 border border-amber-600/40 transition-all'
+            : 'px-3 py-1 rounded-full text-[11px] font-medium text-zinc-400 transition-all';
+        }
+        try { localStorage.setItem('rpsArena.theme', isDay ? 'day' : 'night'); } catch (e) {}
+        try { if (window.AndroidTheme && typeof window.AndroidTheme.setLightMode === 'function') window.AndroidTheme.setLightMode(isDay); } catch (e) {}
+      }
+      window.setDayNightTheme = applyTheme;
+      window.toggleDayNightTheme = function () {
+        const cur = document.documentElement.dataset.theme === 'day' ? 'day' : 'night';
+        applyTheme(cur === 'day' ? 'night' : 'day');
+      };
+      try {
+        const savedTheme = localStorage.getItem('rpsArena.theme');
+        applyTheme(savedTheme === 'day' ? 'day' : 'night');
+      } catch (e) { applyTheme('night'); }
+
+      function showToast(msg, ms = 2600) {
+        const el = document.getElementById('app-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add('hidden'), ms);
+      }
+      window.showToast = showToast;
+      window.addEventListener('offline', () => showToast('You are offline — manual play & studio voices still work.', 3600));
+      window.addEventListener('online', () => showToast('Back online!', 2000));
+
+      // Desktop/laptop keyboard shortcuts (ignored when typing in inputs or during onboarding)
+      document.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        const lock = document.getElementById('game-controls-lock');
+        const activeMatch = lock && !lock.classList.contains('pointer-events-none');
+        const key = (e.key || '').toLowerCase();
+        if (key === 'm' && typeof window.toggleMute === 'function') {
+          window.toggleMute();
+        } else if (activeMatch) {
+          if (key === 'r' || key === '1') window.handleThrow && window.handleThrow('rock');
+          else if (key === 'p' || key === '2') window.handleThrow && window.handleThrow('paper');
+          else if (key === 's' || key === '3') window.handleThrow && window.handleThrow('scissors');
+          else if (e.code === 'Space') {
+            e.preventDefault();
+            window.handleCameraThrow && window.handleCameraThrow();
+          }
+        }
+      });
+
+    })();
+  </script>
+
+  <!-- Match Series Victory / Defeat Celebration Modal (Best of 3 / Best of 5) -->
+  <div id="series-result-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="series-result-title">
+    <div class="series-card">
+      <div id="series-confetti" aria-hidden="true"></div>
+      <div id="series-result-badge" style="font-size: 3rem; line-height: 1; margin-bottom: 0.5rem;">🏆</div>
+      <h2 id="series-result-title" class="font-serif text-2xl font-semibold text-amber-100">Match Victory!</h2>
+      <p id="series-result-sub" class="text-xs text-zinc-400 mt-1.5 leading-relaxed">You clinched the Best-of-3 series!</p>
+      <div class="series-stats">
+        <div class="series-stat-box">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-400">Final Score</div>
+          <div id="series-result-score" class="text-lg font-bold text-emerald-300 mt-0.5">2 – 0</div>
+        </div>
+        <div class="series-stat-box">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-400">Best Streak</div>
+          <div id="series-result-streak" class="text-lg font-bold text-amber-300 mt-0.5">2 ★</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.6rem;">
+        <button type="button" onclick="closeSeriesModal(true)" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-zinc-950 font-semibold text-xs shadow-lg active:scale-95 transition-all">Play Again</button>
+        <button type="button" onclick="closeSeriesModal(true); exitToSetup();" class="flex-1 py-2.5 px-4 rounded-xl border border-white/15 bg-white/[0.06] text-zinc-200 font-semibold text-xs active:scale-95 transition-all">Switch Rival</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    function enterArenaFromSplash() {
+      const splash = document.getElementById('splash-landing');
+      if (!splash || splash.classList.contains('hidden')) return;
+      splash.classList.add('splash-exit');
+      setTimeout(() => {
+        splash.classList.add('hidden');
+        document.getElementById('onboarding-overlay')?.classList.remove('hidden');
+        const nameInput = document.getElementById('onboard-name');
+        if (nameInput) nameInput.focus();
+      }, 420);
+    }
+    window.enterArenaFromSplash = enterArenaFromSplash;
+    function returnToSplash() {
+      document.getElementById('onboarding-overlay')?.classList.add('hidden');
+      document.getElementById('onboard-step-2')?.classList.add('hidden');
+      document.getElementById('onboard-step-1')?.classList.remove('hidden');
+      document.getElementById('onboard-coachmark')?.classList.add('hidden');
+      document.getElementById('start-match-btn')?.classList.add('hidden');
+      document.body.classList.remove('onboard-cta-visible', 'in-active-match');
+      const splash = document.getElementById('splash-landing');
+      if (splash) splash.classList.remove('hidden', 'splash-exit');
+      window.scrollTo(0, 0);
+      document.getElementById('btn-join-arena')?.focus();
+    }
+    window.returnToSplash = returnToSplash;
+    if (window.location.hash === '#game-main') enterArenaFromSplash();
+  </script>
+
+</body></html>
