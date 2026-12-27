@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/PLAY-Manual%20or%20Camera-38BDF8?style=for-the-badge" alt="Manual or camera play" />
   <img src="https://img.shields.io/badge/CAREER-Local%20Progress-C084FC?style=for-the-badge" alt="Local solo career" />
   <img src="https://img.shields.io/badge/ANDROID-APK-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Android APK available" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 <p align="center">
@@ -36,6 +37,7 @@
 - [Privacy and saved progress](#privacy-and-saved-progress)
 - [Train the model](#train-the-model)
 - [Deploy to Cloudflare Pages](#deploy-to-cloudflare-pages)
+- [License](#license)
 - [Credits](#credits)
 
 ## The arena
@@ -185,6 +187,13 @@ build command.
 Cloudflare Pages will redeploy when changes are pushed to the production
 branch. The [`_headers`](_headers) file supplies security headers and the
 JavaScript MIME type needed for the `.mjs` classifier module.
+
+## License
+
+Original RPS Arena materials owned by **@karanveernov-png** are licensed under
+the [MIT License](LICENSE). Third-party libraries, models, images, audio,
+fonts, trademarks, and other assets are excluded and remain under their own
+terms; see [Credits](#credits) and the notices that accompany those materials.
 
 ## Project map
 
