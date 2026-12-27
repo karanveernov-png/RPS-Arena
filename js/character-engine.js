@@ -907,9 +907,9 @@
      * On any failure (bad key, offline, rate limit) this falls back to the
      * browser's built-in speech synthesis so the game never goes silent.
      */
-    async function speakWithElevenLabs(text, charId) {
+    async function speakWithElevenLabs(text, charId, hooks = {}) {
       const ctx = initAudioEngine();
-      if (!ctx || !state.voiceGain) { speakWithBrowserTTS(text, charId); return; }
+      if (!ctx || !state.voiceGain) { speakWithBrowserTTS(text, charId, false, hooks); return; }
       const voiceId = state.elevenLabsVoiceIds[charId] || state.elevenLabsVoiceIds.maya;
 
       state.isSpeaking = true;
@@ -939,12 +939,20 @@
         state.activeNodes.push(src);
 
         state._voiceEnvelope = 0;
-        src.onended = _endSpeaking;
+        src.onended = () => {
+          _endSpeaking();
+          if (hooks && typeof hooks.onEnd === 'function') {
+            try { hooks.onEnd(); } catch (e) {}
+          }
+        };
         src.start();
+        if (hooks && typeof hooks.onStart === 'function') {
+          try { hooks.onStart(); } catch (e) {}
+        }
         _runLipSyncLoop();
       } catch (err) {
         console.warn('[voice] ElevenLabs request failed, falling back to browser speech:', err);
-        speakWithBrowserTTS(text, charId);
+        speakWithBrowserTTS(text, charId, false, hooks);
       }
     }
 
@@ -973,8 +981,8 @@
       const humanVoices = voices.filter((v) => !noveltyOrInstrumentRe.test((v.name || '') + ' ' + (v.voiceURI || '')));
       const baseVoices = humanVoices.length ? humanVoices : voices;
 
-      const femaleRe = /aria|jenny|ava|emma|sonia|libby|samantha|google us english(?!.*male)|google uk english female|zira|hazel|susan|victoria|karen|moira|tessa|neerja|heera|allison|kate|serena|claire|fiona|veena|meijia|female|woman/i;
-      const maleRe = /andrew|guy|brian|davis|ryan|christopher|eric|roger|steffan|google uk english male|google us english male|daniel|david|mark|george|oliver|alex|prabhat|thomas|james|rishi|aaron|arthur|male|man/i;
+      const femaleRe = /\b(?:aria|jenny|ava|emma|sonia|libby|samantha|zira|hazel|susan|victoria|karen|moira|tessa|neerja|heera|allison|kate|serena|claire|fiona|veena|meijia|female|woman)\b/i;
+      const maleRe = /\b(?:andrew|guy|brian|davis|ryan|christopher|eric|roger|steffan|daniel|david|mark|george|oliver|alex|prabhat|thomas|james|rishi|aaron|arthur|male|man)\b/i;
       const neuralRe = /natural|neural|online|aria|jenny|ava|emma|sonia|libby|guy|andrew|brian|ryan|google us english|google uk english|samantha|siri|enhanced|premium/i;
       const legacyRoboticRe = /microsoft zira|microsoft david|microsoft mark|microsoft hazel|microsoft george|espeak/i;
 
@@ -985,12 +993,10 @@
         return maleRe.test(name) && !femaleRe.test(name);
       };
 
-      // Strictly filter by gender first so Maya NEVER gets a male voice and Kai NEVER gets a female voice
+      // Keep the gender constraint even when no preferred locale or local voice is available.
       let pool = baseVoices.filter((v) => isEn(v) && isGenderMatch(v) && (!localOnly || v.localService));
       if (!pool.length) pool = baseVoices.filter((v) => isGenderMatch(v) && (!localOnly || v.localService));
       if (!pool.length && localOnly) pool = baseVoices.filter((v) => isEn(v) && isGenderMatch(v));
-      if (!pool.length) pool = baseVoices.filter(isEn);
-      if (!pool.length) pool = baseVoices;
 
       const scoreVoice = (v) => {
         let s = 0;
@@ -1328,7 +1334,12 @@
      */
     function speakWithBrowserTTS(text, charId, retryWithDefault = false, hooks = {}) {
       if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-        if (!playStudioNeuralAudio(charId, text, hooks, true)) _endSpeaking();
+        if (!playStudioNeuralAudio(charId, text, hooks, true)) {
+          _endSpeaking();
+          if (hooks && typeof hooks.onEnd === 'function') {
+            try { hooks.onEnd(); } catch (e) {}
+          }
+        }
         return;
       }
 
@@ -1342,22 +1353,29 @@
       try { synth.cancel(); } catch (e) {}
 
       const launchSpeak = () => {
-        const wantFemale = charId === 'maya';
         const utter = new SpeechSynthesisUtterance(text);
-        window.__activeUtterance = utter;
 
         let chosenLabel = 'Browser Voice';
         const ranked = getRankedBrowserVoices(charId, !!retryWithDefault);
         const savedURI = (!retryWithDefault && state.browserVoiceURI && state.browserVoiceURI[charId]) || '';
         const pick = (savedURI && ranked.find(v => v.voiceURI === savedURI)) || ranked[0];
-        if (pick) {
-          utter.voice = pick;
-          utter.lang = pick.lang || 'en-US';
-          chosenLabel = `Browser · ${pick.name.split(' ').slice(0, 2).join(' ')}`;
-        } else {
-          utter.lang = 'en-US';
-          chosenLabel = charId === 'maya' ? 'Browser · Female' : 'Browser · Male';
+        if (!pick) {
+          const exactStudioTrack = findStudioTrack(charId, text, '', false);
+          if (exactStudioTrack) {
+            playStudioNeuralAudio(charId, text, hooks, true);
+          } else {
+            console.warn(`[voice] no gender-matched browser voice or exact studio track for ${charId}`);
+            _endSpeaking();
+            if (hooks && typeof hooks.onEnd === 'function') {
+              try { hooks.onEnd(); } catch (e) {}
+            }
+          }
+          return;
         }
+        window.__activeUtterance = utter;
+        utter.voice = pick;
+        utter.lang = pick.lang || 'en-US';
+        chosenLabel = `Browser · ${pick.name.split(' ').slice(0, 2).join(' ')}`;
 
         const moodTagEl = document.getElementById('subtitle-mood-tag');
         if (moodTagEl) moodTagEl.textContent = chosenLabel;
@@ -1530,7 +1548,7 @@
         : 'Real Human Voice';
       showSubtitle(text, Math.max(2800, Math.min(7500, text.length * 68)), modeTag);
       if (state.voiceMode === 'elevenlabs' && state.elevenLabsKey) {
-        speakWithElevenLabs(text, charId);
+        speakWithElevenLabs(text, charId, options);
         return;
       }
       // 1. Exact studio human neural MP3 clip (instant, crisp, 60fps viseme-locked)
@@ -2057,6 +2075,10 @@
       roundTimers: [],
       idleExprTimer: null,
       idleRestoreTimer: null,
+      visemeCharacter: null,
+      curViseme: 'rest',
+      prevViseme: 'rest',
+      visemeChangedAt: 0,
       previewToggleWin: false,
       previewToggleLose: false,
     };
@@ -2364,6 +2386,12 @@
       // Hoisted up here (rather than declared further down, where it used
       // to live) so the countdown-frame check below can use it too.
       const charId = state.character || 'maya';
+      if (humanAvatar.visemeCharacter !== charId) {
+        humanAvatar.visemeCharacter = charId;
+        humanAvatar.curViseme = 'rest';
+        humanAvatar.prevViseme = 'rest';
+        humanAvatar.visemeChangedAt = 0;
+      }
 
       // During "Rock... Paper... Scissors..." countdown, pump fist smoothly
       // up/down in the EXACT SAME OUTFIT -- unless this character has a
@@ -5077,6 +5105,7 @@
           setHumanAvatarState(reactionState);
         };
         const scheduleRelaxAfterSpeech = () => {
+          enterReactionNow();
           scheduleHumanTimer(() => {
             if (!state.isPlayingRound && !state.isSpeaking) {
               resetHumanAvatarToIdle(false);
@@ -5095,7 +5124,7 @@
           hapticPulse([30, 40, 30]);
           showRoundResult(playerMove, oppMove, outcome, charInfo.name);
           const losePool = (state.scores.streak >= 2 && charInfo.lines.loseStreak) ? charInfo.lines.loseStreak : charInfo.lines.lose;
-          speakMelodious(pickRandom(losePool), { cue: 'lose', onStart: enterReactionNow, onEnd: scheduleRelaxAfterSpeech });
+          speakMelodious(pickRandom(losePool), { cue: 'lose', onEnd: scheduleRelaxAfterSpeech });
         } else if (outcome === 'opp') {
           state.scores.opp++;
           state.scores.streak = 0;
@@ -5107,7 +5136,7 @@
           hapticPulse(70);
           showRoundResult(playerMove, oppMove, outcome, charInfo.name);
           const winPool = (state.scores.oppStreak >= 2 && charInfo.lines.winStreak) ? charInfo.lines.winStreak : charInfo.lines.win;
-          speakMelodious(pickRandom(winPool), { cue: 'win', onStart: enterReactionNow, onEnd: scheduleRelaxAfterSpeech });
+          speakMelodious(pickRandom(winPool), { cue: 'win', onEnd: scheduleRelaxAfterSpeech });
         } else {
           state.history.push('D');
           setExpression('focused');
@@ -5115,7 +5144,7 @@
           playStudioSFX('draw');
           hapticPulse(15);
           showRoundResult(playerMove, oppMove, outcome, charInfo.name);
-          speakMelodious(pickRandom(charInfo.lines.draw), { cue: 'draw', onStart: enterReactionNow, onEnd: scheduleRelaxAfterSpeech });
+          speakMelodious(pickRandom(charInfo.lines.draw), { cue: 'draw', onEnd: scheduleRelaxAfterSpeech });
         }
 
         state.matchHistory.unshift({
@@ -5131,8 +5160,10 @@
         }));
         renderMatchHistory();
 
-        // Fallback only if muted/no-speech: show reaction at 1100ms and relax cleanly
-        scheduleHumanTimer(enterReactionNow, 1100);
+        // Safety net if the audio engine never reports completion.
+        scheduleHumanTimer(() => {
+          if (!state.isSpeaking) enterReactionNow();
+        }, 5000);
         scheduleHumanTimer(() => {
           if (!state.isPlayingRound && !state.isSpeaking) {
             resetHumanAvatarToIdle(false);
