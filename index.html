@@ -649,10 +649,13 @@
       }
       #cam-feed {
         flex: 1 1 0%;
-        min-height: 92px;
+        min-height: 64px;
         width: 100%;
         aspect-ratio: auto;
         border-radius: 0.9rem;
+      }
+      .cam-action-controls {
+        flex-shrink: 0;
       }
       #vision-status {
         font-size: 10px;
@@ -714,8 +717,8 @@
       }
     }
 
-    /* Ultra-short phones (< 610px tall): allow gentle vertical scroll so nothing ever clips */
-    @media (max-width: 767px) and (max-height: 610px) {
+    /* Compact phones (< 660px tall): allow gentle vertical scroll so nothing ever clips */
+    @media (max-width: 767px) and (max-height: 660px) {
       #game-main {
         height: auto;
         max-height: none;
@@ -726,6 +729,21 @@
       }
       #canvas-stage-wrapper {
         max-height: 36dvh;
+      }
+      #cam-feed {
+        min-height: 120px;
+      }
+    }
+
+    @media (min-width: 320px) and (max-width: 767px) and (min-height: 611px) and (max-height: 760px) {
+      #arena-workspace > #character-stage {
+        flex: 0.82 1 0%;
+      }
+      #arena-workspace > #camera-stage {
+        flex: 1.22 1 0%;
+      }
+      #canvas-stage-wrapper {
+        max-height: 30dvh;
       }
       #cam-feed {
         min-height: 120px;
@@ -1408,20 +1426,6 @@
       height: 22px;
       background: rgba(255, 255, 255, 0.12);
     }
-    .hud-reset-btn {
-      padding: 0.35rem;
-      border-radius: 0.6rem;
-      color: #a1a1aa;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .hud-reset-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: #f4f4f5;
-    }
-
     /* Hide Speak pill while Start Match overlay is active so nothing overlaps */
     body.onboard-cta-visible #voice-caption-overlay {
       opacity: 0 !important;
@@ -1553,12 +1557,14 @@
     }
     .play-mode-btn {
       min-width: 0;
-      padding: 0.65rem 0.5rem;
+      min-height: 48px;
+      padding: 0.6rem 0.45rem;
       border: 1px solid transparent;
       border-radius: 0.75rem;
       background: transparent;
       color: rgba(244, 244, 246, 0.64);
-      font-size: 11px;
+      font-size: clamp(10px, 2.8vw, 11px);
+      line-height: 1.35;
       font-weight: 700;
       cursor: pointer;
       transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
@@ -1591,6 +1597,23 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .play-mode-btn { transition: none; }
+    }
+    .cam-action-controls {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .cam-action-controls button {
+      min-width: 0;
+      min-height: 46px;
+      padding: 0.65rem 0.5rem;
+      line-height: 1.25;
+      white-space: normal;
+    }
+    .cam-action-controls #btn-enable-cam,
+    .cam-action-controls #btn-disable-cam {
+      grid-column: 1 / -1;
     }
     .sidebar-quick-btn {
       display: flex;
@@ -1660,9 +1683,6 @@
     }
     html[data-theme="day"] .hud-divider {
       background: rgba(24, 20, 31, 0.14);
-    }
-    html[data-theme="day"] .hud-reset-btn {
-      color: #4a4256;
     }
     html[data-theme="day"] .cam-idle-placeholder {
       color: #544c5e;
@@ -1998,70 +2018,6 @@
     .splash-join-btn:active {
       transform: scale(0.97);
     }
-    .splash-secondary-links {
-      display: grid;
-      min-width: 0;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.55rem;
-    }
-    .splash-tool-btn {
-      display: flex;
-      min-width: 0;
-      min-height: 62px;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.6rem 0.75rem;
-      border: 1px solid rgba(243, 213, 155, 0.28);
-      border-radius: 0.95rem;
-      background: linear-gradient(145deg, rgba(24, 19, 31, 0.92), rgba(10, 8, 15, 0.92));
-      color: #fff8e8;
-      text-decoration: none;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
-    }
-    .splash-tool-btn:hover {
-      transform: translateY(-2px);
-      border-color: rgba(243, 213, 155, 0.65);
-      background: linear-gradient(145deg, rgba(69, 46, 35, 0.94), rgba(23, 14, 24, 0.96));
-    }
-    .splash-tool-icon {
-      display: grid;
-      width: 34px;
-      height: 34px;
-      flex: 0 0 34px;
-      place-items: center;
-      border: 1px solid rgba(243, 213, 155, 0.3);
-      border-radius: 0.7rem;
-      background: rgba(243, 213, 155, 0.1);
-      font-size: 1rem;
-    }
-    .splash-tool-copy {
-      display: grid;
-      min-width: 0;
-      gap: 0.15rem;
-      text-align: left;
-    }
-    .splash-tool-copy strong {
-      overflow: hidden;
-      color: #fff3d6;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .splash-tool-copy small {
-      overflow: hidden;
-      color: rgba(255, 248, 232, 0.62);
-      font-size: 0.58rem;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .splash-tool-arrow {
-      margin-left: auto;
-      color: var(--champagne);
-      font-size: 0.9rem;
-    }
     .onboard-return {
       display: inline-flex;
       align-items: center;
@@ -2079,6 +2035,280 @@
     }
     .onboard-return:hover {
       color: #fde68a;
+    }
+
+    .splash-tutorial-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 42px;
+      margin-top: 0.85rem;
+      padding: 0.55rem 0.95rem;
+      border: 1px solid rgba(243, 213, 155, 0.56);
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(20, 16, 26, 0.82), rgba(65, 39, 26, 0.72));
+      color: #fff2d3;
+      font: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.035em;
+      box-shadow: 0 0 22px rgba(217, 167, 86, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .splash-tutorial-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 231, 177, 0.9);
+      box-shadow: 0 0 30px rgba(217, 167, 86, 0.35);
+    }
+    .splash-tutorial-btn .tutorial-spark {
+      color: #fcd875;
+      font-size: 1rem;
+      animation: tutorialSpark 2.2s ease-in-out infinite;
+    }
+    @keyframes tutorialSpark {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.18) rotate(12deg); }
+    }
+
+    .tutorial-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(217, 167, 86, 0.16), transparent 48%),
+        rgba(4, 3, 8, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .tutorial-overlay.hidden { display: none; }
+    .tutorial-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: min(100%, 560px);
+      max-height: 100%;
+      overflow: hidden;
+      border: 1px solid rgba(243, 213, 155, 0.28);
+      border-radius: 1.6rem;
+      background:
+        radial-gradient(ellipse at 100% 0, rgba(217, 167, 86, 0.12), transparent 42%),
+        linear-gradient(155deg, rgba(23, 17, 28, 0.98), rgba(9, 7, 13, 0.99) 72%);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.72), 0 0 50px rgba(217, 167, 86, 0.1);
+      animation: tutorialCardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes tutorialCardIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.975); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .tutorial-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.1rem 0.75rem;
+    }
+    .tutorial-brand {
+      color: rgba(243, 213, 155, 0.72);
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.19em;
+      text-transform: uppercase;
+    }
+    .tutorial-close {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 0.8rem;
+      background: rgba(255, 255, 255, 0.045);
+      color: rgba(244, 244, 246, 0.72);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .tutorial-progress {
+      height: 3px;
+      margin: 0 1.1rem;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .tutorial-progress-fill {
+      width: 14.285%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #f7d77e, #d9933c, #ec8b67);
+      box-shadow: 0 0 14px rgba(243, 213, 155, 0.65);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tutorial-content {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 1.15rem 1.25rem 1rem;
+      text-align: center;
+    }
+    .tutorial-content.tutorial-step-changing {
+      animation: tutorialStepIn 0.3s ease both;
+    }
+    @keyframes tutorialStepIn {
+      from { opacity: 0.35; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tutorial-visual {
+      position: relative;
+      display: grid;
+      width: 92px;
+      height: 92px;
+      place-items: center;
+      margin: 0 auto 1rem;
+      border: 1px solid rgba(243, 213, 155, 0.42);
+      border-radius: 1.8rem;
+      background: radial-gradient(circle at 35% 25%, rgba(255, 231, 177, 0.2), rgba(217, 167, 86, 0.07) 58%, rgba(255, 255, 255, 0.025));
+      box-shadow: 0 0 36px rgba(217, 167, 86, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+      font-size: 2.7rem;
+      animation: tutorialFloat 3s ease-in-out infinite;
+    }
+    .tutorial-visual::before,
+    .tutorial-visual::after {
+      position: absolute;
+      inset: -8px;
+      border: 1px solid rgba(243, 213, 155, 0.12);
+      border-radius: 2rem;
+      content: "";
+      animation: tutorialOrbit 8s linear infinite;
+    }
+    .tutorial-visual::after {
+      inset: -15px;
+      border-color: rgba(243, 213, 155, 0.07);
+      animation-direction: reverse;
+      animation-duration: 12s;
+    }
+    @keyframes tutorialFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes tutorialOrbit {
+      to { transform: rotate(360deg); }
+    }
+    .tutorial-step-count {
+      margin: 0;
+      color: #e5b867;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    .tutorial-title {
+      margin: 0.45rem 0 0;
+      color: #fff7e7;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.5rem, 6vw, 2rem);
+      line-height: 1.15;
+    }
+    .tutorial-description {
+      max-width: 420px;
+      margin: 0.65rem auto 0;
+      color: rgba(244, 244, 246, 0.72);
+      font-size: 0.83rem;
+      line-height: 1.65;
+    }
+    .tutorial-points {
+      display: grid;
+      gap: 0.5rem;
+      max-width: 430px;
+      padding: 0;
+      margin: 1.1rem auto 0;
+      list-style: none;
+      text-align: left;
+    }
+    .tutorial-points li {
+      position: relative;
+      padding: 0.65rem 0.75rem 0.65rem 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      border-radius: 0.85rem;
+      background: rgba(255, 255, 255, 0.035);
+      color: rgba(244, 244, 246, 0.83);
+      font-size: 0.74rem;
+      line-height: 1.5;
+    }
+    .tutorial-points li::before {
+      position: absolute;
+      left: 0.75rem;
+      color: #f1cb72;
+      content: "✦";
+    }
+    .tutorial-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.85rem 1.1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(6, 5, 9, 0.45);
+    }
+    .tutorial-skip,
+    .tutorial-back,
+    .tutorial-next {
+      min-height: 44px;
+      padding: 0.65rem 0.9rem;
+      border-radius: 0.85rem;
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tutorial-skip {
+      border: 0;
+      background: transparent;
+      color: rgba(244, 244, 246, 0.55);
+    }
+    .tutorial-nav {
+      display: flex;
+      gap: 0.5rem;
+      margin-left: auto;
+    }
+    .tutorial-back {
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.045);
+      color: #e4e1e8;
+    }
+    .tutorial-back:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+    .tutorial-next {
+      min-width: 124px;
+      border: 1px solid rgba(255, 226, 156, 0.75);
+      background: linear-gradient(130deg, #ffe28e, #dfa548 72%, #c98738);
+      color: #211605;
+      box-shadow: 0 5px 22px rgba(217, 167, 86, 0.2);
+    }
+    @media (max-width: 380px) {
+      .tutorial-content { padding: 1rem 0.85rem 0.85rem; }
+      .tutorial-visual { width: 76px; height: 76px; font-size: 2.3rem; }
+      .tutorial-footer { padding-right: 0.8rem; padding-left: 0.8rem; }
+      .tutorial-skip, .tutorial-back, .tutorial-next { padding-right: 0.7rem; padding-left: 0.7rem; }
+      .tutorial-next { min-width: 112px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-tutorial-btn .tutorial-spark,
+      .tutorial-card,
+      .tutorial-visual,
+      .tutorial-content.tutorial-step-changing,
+      .tutorial-visual::before,
+      .tutorial-visual::after {
+        animation: none;
+      }
+      .tutorial-progress-fill,
+      .splash-tutorial-btn { transition: none; }
     }
 
     @media (min-width: 768px) {
@@ -2108,9 +2338,6 @@
         min-width: 245px;
         padding: 0.95rem 2rem;
         font-size: 1.02rem;
-      }
-      .splash-secondary-links {
-        flex: 0 0 306px;
       }
       .splash-corner-tag {
         font-size: 10px;
@@ -2174,6 +2401,14 @@
         <div class="splash-word-pro">LIVE AI</div>
         <div class="splash-sub-rps">ROCK &middot; PAPER &middot; SCISSORS</div>
         <div class="splash-tagline">Play with Your Real Hand</div>
+        <p id="welcome-back-message" class="hidden mt-1 text-[11px] font-semibold tracking-wide text-amber-100/85">
+          Welcome back, <strong id="welcome-player-name"></strong>
+        </p>
+        <button id="btn-welcome-tutorial" type="button" class="splash-tutorial-btn" onclick="openWelcomeTutorial()">
+          <span class="tutorial-spark" aria-hidden="true">✦</span>
+          <span>Take the guided tour</span>
+          <span aria-hidden="true">→</span>
+        </button>
       </div>
 
       <div class="splash-orbs" aria-hidden="true">
@@ -2204,20 +2439,34 @@
         <span>JOIN THE ARENA</span>
         <span aria-hidden="true">▶</span>
       </button>
-      <nav class="splash-secondary-links" aria-label="Explore RPS Arena">
-        <a class="splash-tool-btn" href="training.html">
-          <span class="splash-tool-icon" aria-hidden="true">🎯</span>
-          <span class="splash-tool-copy"><strong>Strategy Lab</strong><small>Train your reads</small></span>
-          <span class="splash-tool-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="splash-tool-btn" href="career.html">
-          <span class="splash-tool-icon" aria-hidden="true">🏅</span>
-          <span class="splash-tool-copy"><strong>Solo Career</strong><small>Track your progress</small></span>
-          <span class="splash-tool-arrow" aria-hidden="true">→</span>
-        </a>
-      </nav>
     </div>
   </section>
+
+  <div id="welcome-tutorial" class="tutorial-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-describedby="tutorial-description" onclick="if (event.target === this) closeWelcomeTutorial()">
+    <section class="tutorial-card">
+      <header class="tutorial-header">
+        <span class="tutorial-brand">RPS Arena · Rookie to Rival</span>
+        <button id="tutorial-close" type="button" class="tutorial-close" aria-label="Close tutorial" onclick="closeWelcomeTutorial()">×</button>
+      </header>
+      <div class="tutorial-progress" role="progressbar" aria-label="Tutorial progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1">
+        <div id="tutorial-progress-fill" class="tutorial-progress-fill"></div>
+      </div>
+      <div class="tutorial-content" aria-live="polite">
+        <div id="tutorial-visual" class="tutorial-visual" aria-hidden="true">✊</div>
+        <p id="tutorial-step-count" class="tutorial-step-count">Step 01 · 07</p>
+        <h2 id="tutorial-title" class="tutorial-title">Know the winning moves</h2>
+        <p id="tutorial-description" class="tutorial-description"></p>
+        <ul id="tutorial-points" class="tutorial-points"></ul>
+      </div>
+      <footer class="tutorial-footer">
+        <button id="tutorial-skip" type="button" class="tutorial-skip" onclick="closeWelcomeTutorial()">Close tour</button>
+        <div class="tutorial-nav">
+          <button id="tutorial-back" type="button" class="tutorial-back" onclick="moveTutorial(-1)">← Back</button>
+          <button id="tutorial-next" type="button" class="tutorial-next" onclick="moveTutorial(1)">Next →</button>
+        </div>
+      </footer>
+    </section>
+  </div>
 
 
   <!-- Ambient arena glow -- two slow-drifting blurred lights behind the whole
@@ -2396,11 +2645,6 @@
             </div>
           </div>
           <div id="history-chips" class="hidden sm:flex items-center gap-1 pl-1.5 border-l border-white/10"></div>
-          <button onclick="resetScores()" title="Reset Score" aria-label="Reset Score" class="hud-reset-btn">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-          </button>
         </div>
 
         <!-- Hidden legacy hooks for seamless compatibility -->
@@ -2530,11 +2774,11 @@
 
               <p id="vision-status" class="text-[11px] text-zinc-400 text-center">Loading camera AI…</p>
 
-              <div class="flex gap-1.5">
-                <button id="btn-enable-cam" onclick="enableCamera()" class="flex-1 px-2.5 py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/35 text-amber-100 text-[11px] font-semibold transition-all">Enable Camera</button>
-                <button id="btn-disable-cam" onclick="disableCamera()" class="hidden flex-1 px-2.5 py-2.5 rounded-xl bg-rose-400/10 hover:bg-rose-400/20 border border-rose-300/35 text-rose-100 text-[11px] font-semibold transition-all">Camera Off</button>
-                <button id="btn-auto-mode" onclick="toggleAutoPlay()" aria-pressed="false" title="Automatically starts each round when your hand is recognized, and starts the next round right after the character finishes speaking" class="flex-1 px-2.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-zinc-100 text-[11px] font-semibold transition-all">⚡ Auto: OFF</button>
-                <button id="btn-cam-throw" onclick="handleCameraThrow()" class="flex-1 px-2.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-zinc-100 text-[11px] font-semibold transition-all">Throw! 📷</button>
+              <div class="cam-action-controls">
+                <button id="btn-enable-cam" onclick="enableCamera()" class="rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/35 text-amber-100 text-[11px] font-semibold transition-all">Enable Camera</button>
+                <button id="btn-disable-cam" onclick="disableCamera()" class="hidden rounded-xl bg-rose-400/10 hover:bg-rose-400/20 border border-rose-300/35 text-rose-100 text-[11px] font-semibold transition-all">Camera Off</button>
+                <button id="btn-auto-mode" onclick="toggleAutoPlay()" aria-pressed="false" title="Automatically starts each round when your hand is recognized, and starts the next round right after the character finishes speaking" class="rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-zinc-100 text-[11px] font-semibold transition-all">⚡ Auto: OFF</button>
+                <button id="btn-cam-throw" onclick="handleCameraThrow()" class="rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-zinc-100 text-[11px] font-semibold transition-all">Throw! 📷</button>
               </div>
             </div>
 
@@ -2620,17 +2864,13 @@
             <span class="sq-icon">📖</span>
             <span class="sq-label">How to Play</span>
           </button>
-          <button id="btn-match-history" type="button" onclick="closeSettingsPanel(); openGameInfo('history');" class="sidebar-quick-btn">
-            <span class="sq-icon">🏆</span>
-            <span class="sq-label">History</span>
+          <button id="btn-open-profile" type="button" onclick="openPlayerProfile()" class="sidebar-quick-btn">
+            <span class="sq-icon">👤</span>
+            <span class="sq-label">Profile &amp; Career</span>
           </button>
           <a href="training.html" class="sidebar-quick-btn">
             <span class="sq-icon">🎯</span>
             <span class="sq-label">Strategy Lab</span>
-          </a>
-          <a href="career.html" class="sidebar-quick-btn">
-            <span class="sq-icon">🏅</span>
-            <span class="sq-label">My Career</span>
           </a>
         </div>
 
@@ -2726,6 +2966,7 @@
           <div class="space-y-2 pt-1">
             <div class="text-[11px] text-zinc-400">Background Music</div>
             <div class="grid grid-cols-1 gap-1.5" id="music-grid"><!-- populated by onboarding.js --></div>
+            <p id="music-status" class="min-h-4 text-[10px] text-zinc-500" aria-live="polite">Background music is off</p>
             <div class="pt-1">
               <div class="flex justify-between text-[11px] mb-1">
                 <span class="text-zinc-400">Music Volume</span>
@@ -2753,6 +2994,90 @@
       <div id="model-info-body" class="text-xs text-zinc-300 space-y-2">Loading…</div>
       <button onclick="document.getElementById('model-modal').classList.add('hidden')" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-zinc-950 font-semibold text-sm">Close</button>
     </div>
+  </div>
+
+  <div id="player-profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm px-4 py-4" style="z-index: 60;" onclick="if (event.target === this) closePlayerProfile()">
+    <section class="glass-panel w-full max-w-lg max-h-[80vh] overflow-y-auto rounded-3xl p-5 sm:p-6" style="max-height: 90dvh;" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <p class="text-[9px] uppercase tracking-[0.2em] text-amber-300/75">Your Arena identity</p>
+          <h2 id="profile-title" class="font-serif text-xl font-semibold text-amber-50">Profile &amp; Career</h2>
+        </div>
+        <button id="profile-close" type="button" onclick="closePlayerProfile()" aria-label="Close player profile" class="shrink-0 p-2 rounded-xl hover:bg-white/10 text-zinc-300">✕</button>
+      </div>
+
+      <form id="profile-form" onsubmit="event.preventDefault(); savePlayerProfileName();">
+        <label for="profile-name-input" class="block text-xs font-medium text-zinc-300 mb-1.5">Player name</label>
+        <div class="flex gap-2">
+          <input id="profile-name-input" type="text" maxlength="24" required autocomplete="name" class="min-w-0 flex-1 bg-zinc-900/80 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-400/60" />
+          <button type="submit" class="shrink-0 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-zinc-950 text-xs font-bold">Save</button>
+        </div>
+        <p id="profile-save-status" class="min-h-4 mt-1.5 text-[10px] text-zinc-400" aria-live="polite"></p>
+      </form>
+
+      <div class="mt-3 rounded-2xl border border-amber-200/15 bg-amber-400/[0.04] p-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[9px] uppercase tracking-[0.16em] text-zinc-500">Career rank</span>
+            <strong id="profile-career-rank" class="block font-serif text-lg text-amber-100 truncate">Rookie</strong>
+          </div>
+          <span id="profile-career-level" class="shrink-0 grid h-10 w-10 place-items-center rounded-full border border-amber-300/35 bg-amber-400/10 text-sm font-bold text-amber-100">1</span>
+        </div>
+        <div class="mt-2 flex flex-wrap justify-between gap-2 text-[10px] text-zinc-400">
+          <span class="min-w-0"><strong id="profile-career-xp" class="text-zinc-200">0</strong> total XP</span>
+          <span id="profile-career-next-level" class="min-w-0 text-right">0 / 250 XP to Level 2</span>
+        </div>
+        <div id="profile-career-progress" class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Career progress toward next level" aria-valuemin="0" aria-valuemax="250" aria-valuenow="0">
+          <span id="profile-career-progress-bar" class="block h-full rounded-full bg-gradient-to-r from-amber-300 to-rose-400" style="width: 0%;"></span>
+        </div>
+      </div>
+
+      <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div class="rounded-xl border border-white/10 bg-white/[0.035] p-2 text-center">
+          <span class="block text-[9px] uppercase tracking-wide text-zinc-500">Rounds</span>
+          <strong id="profile-career-rounds" class="mt-1 block text-sm text-zinc-100">0</strong>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/[0.035] p-2 text-center">
+          <span class="block text-[9px] uppercase tracking-wide text-zinc-500">Wins</span>
+          <strong id="profile-career-wins" class="mt-1 block text-sm text-emerald-200">0</strong>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/[0.035] p-2 text-center">
+          <span class="block text-[9px] uppercase tracking-wide text-zinc-500">Win rate</span>
+          <strong id="profile-career-win-rate" class="mt-1 block text-sm text-zinc-100">0%</strong>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/[0.035] p-2 text-center">
+          <span class="block text-[9px] uppercase tracking-wide text-zinc-500">Best streak</span>
+          <strong id="profile-career-best-streak" class="mt-1 block text-sm text-amber-200">0</strong>
+        </div>
+      </div>
+
+      <div class="mt-4 border-t border-white/10 pt-3">
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-[0.17em] text-amber-300/90">Achievements</h3>
+          <span id="profile-achievement-count" class="text-[9px] text-zinc-500">0 unlocked</span>
+        </div>
+        <div id="profile-achievement-list" class="grid grid-cols-1 gap-1.5 sm:grid-cols-2"></div>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-white/10">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-[11px] font-semibold uppercase tracking-[0.17em] text-amber-300/90">Round history</h3>
+          <div class="flex items-center gap-2">
+            <span class="text-[9px] text-zinc-500">Saved on this device</span>
+            <button id="profile-clear-history" type="button" onclick="clearPlayerHistory()" aria-label="Clear all saved round history" class="rounded-md border border-white/10 px-2 py-1 text-[9px] font-semibold text-zinc-400 transition-colors hover:border-rose-300/35 hover:text-rose-200">Clear</button>
+          </div>
+        </div>
+        <p id="profile-history-summary" class="mt-1 text-[10px] text-zinc-400">0 saved rounds · 0 wins · 0 losses · 0 draws</p>
+        <p id="profile-history-status" class="min-h-3 text-[9px] text-zinc-500" role="status" aria-live="polite"></p>
+        <ol id="profile-history-list" class="history-list overflow-y-auto" style="max-height: 16rem;">
+          <li class="history-empty">Your rounds will be saved here on this device.</li>
+        </ol>
+      </div>
+      <div class="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-3">
+        <p id="profile-career-status" class="text-[10px] text-zinc-500" role="status" aria-live="polite">Career progress is saved on this device.</p>
+        <button id="profile-reset-career" type="button" onclick="resetPlayerCareer()" class="shrink-0 rounded-lg border border-rose-300/20 bg-rose-400/[0.06] px-2.5 py-1.5 text-[10px] font-semibold text-rose-200/75 hover:border-rose-300/45 hover:text-rose-100">Reset career</button>
+      </div>
+    </section>
   </div>
 
   <div id="game-info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm px-4" onclick="if (event.target === this) closeGameInfo()">
@@ -2784,7 +3109,7 @@
         <ol id="match-history-list" class="history-list">
           <li class="history-empty">Your completed rounds will appear here.</li>
         </ol>
-        <p class="text-[10px] text-zinc-500 mt-3">The latest 50 rounds are kept for this browser session. Resetting the score does not clear them.</p>
+        <p class="text-[10px] text-zinc-500 mt-3">The latest 50 rounds are saved on this device. Resetting the score does not clear them.</p>
       </div>
     </section>
   </div>
@@ -2854,8 +3179,103 @@
       if (gameInfoTrigger && typeof gameInfoTrigger.focus === 'function') gameInfoTrigger.focus();
       gameInfoTrigger = null;
     }
+    let profileTrigger = null;
+    function renderPlayerProfile() {
+      const profile = window.playerProfile || { name: '' };
+      const nameInput = document.getElementById('profile-name-input');
+      if (nameInput && document.activeElement !== nameInput) nameInput.value = profile.name || '';
+      const progress = window.RPSProgress ? window.RPSProgress.getSnapshot() : {
+        rounds: 0, wins: 0, winRate: 0, bestWinStreak: 0, xp: 0, level: 1,
+        levelXp: 0, xpPerLevel: 250, rank: 'Rookie', achievements: [],
+      };
+      document.getElementById('profile-career-rounds').textContent = progress.rounds;
+      document.getElementById('profile-career-wins').textContent = progress.wins;
+      document.getElementById('profile-career-rank').textContent = progress.rank;
+      document.getElementById('profile-career-level').textContent = progress.level;
+      document.getElementById('profile-career-level').setAttribute('aria-label', `Level ${progress.level}`);
+      document.getElementById('profile-career-xp').textContent = progress.xp;
+      document.getElementById('profile-career-next-level').textContent =
+        `${progress.levelXp} / ${progress.xpPerLevel} XP to Level ${progress.level + 1}`;
+      const progressPercent = Math.round((progress.levelXp / progress.xpPerLevel) * 100);
+      document.getElementById('profile-career-progress-bar').style.width = `${progressPercent}%`;
+      document.getElementById('profile-career-progress').setAttribute('aria-valuenow', progress.levelXp);
+      document.getElementById('profile-career-progress').setAttribute('aria-valuemax', progress.xpPerLevel);
+      document.getElementById('profile-career-win-rate').textContent = `${progress.winRate}%`;
+      document.getElementById('profile-career-best-streak').textContent = progress.bestWinStreak;
+      const unlocked = progress.achievements.filter((achievement) => achievement.unlocked).length;
+      document.getElementById('profile-achievement-count').textContent = `${unlocked} unlocked`;
+      const achievementList = document.getElementById('profile-achievement-list');
+      achievementList.replaceChildren(...progress.achievements.map((achievement) => {
+        const item = document.createElement('div');
+        item.className = `flex min-w-0 items-center gap-2 rounded-lg border px-2 py-1.5 ${achievement.unlocked ? 'border-amber-300/20 bg-amber-400/[0.06]' : 'border-white/[0.06] bg-white/[0.02] opacity-60'}`;
+        const icon = document.createElement('span');
+        icon.className = 'shrink-0 text-sm';
+        icon.textContent = achievement.unlocked ? achievement.icon : '🔒';
+        icon.setAttribute('aria-hidden', 'true');
+        const copy = document.createElement('span');
+        copy.className = 'min-w-0';
+        const title = document.createElement('strong');
+        title.className = 'block truncate text-[10px] text-zinc-200';
+        title.textContent = achievement.title;
+        const description = document.createElement('span');
+        description.className = 'block truncate text-[9px] text-zinc-500';
+        description.textContent = achievement.description;
+        copy.append(title, description);
+        item.append(icon, copy);
+        return item;
+      }));
+    }
+    function openPlayerProfile() {
+      profileTrigger = document.activeElement;
+      renderPlayerProfile();
+      document.getElementById('player-profile-modal').classList.remove('hidden');
+      document.getElementById('profile-name-input').focus();
+    }
+    function closePlayerProfile(returnFocus = true) {
+      document.getElementById('player-profile-modal').classList.add('hidden');
+      if (returnFocus && profileTrigger && typeof profileTrigger.focus === 'function') profileTrigger.focus();
+      profileTrigger = null;
+    }
+    function savePlayerProfileName() {
+      const nameInput = document.getElementById('profile-name-input');
+      const status = document.getElementById('profile-save-status');
+      if (!window.updatePlayerProfileName(nameInput.value)) {
+        status.textContent = 'Profile could not be saved. Check browser storage and try again.';
+        return;
+      }
+      status.textContent = 'Profile saved on this device.';
+      renderPlayerProfile();
+    }
+    function resetPlayerCareer() {
+      if (!window.confirm('Reset career XP, statistics, achievements, and training results on this device? Your player profile and match history will stay saved.')) return;
+      const saved = window.RPSProgress.reset();
+      document.getElementById('profile-career-status').textContent = saved
+        ? 'Career progress has been reset.'
+        : 'Career progress could not be reset because browser storage is unavailable.';
+      renderPlayerProfile();
+    }
+    function clearPlayerHistory() {
+      if (!window.confirm('Delete all saved round history on this device? Your career stats and player profile will stay unchanged.')) return;
+      const status = document.getElementById('profile-history-status');
+      if (!window.clearMatchHistory()) {
+        status.textContent = 'History could not be cleared because browser storage is unavailable.';
+        return;
+      }
+      status.textContent = 'Saved round history cleared.';
+    }
+    window.openPlayerProfile = openPlayerProfile;
+    window.closePlayerProfile = closePlayerProfile;
+    window.savePlayerProfileName = savePlayerProfileName;
+    window.resetPlayerCareer = resetPlayerCareer;
+    window.clearPlayerHistory = clearPlayerHistory;
+    window.addEventListener('rps:profileUpdated', renderPlayerProfile);
+    window.addEventListener('rps:progressUpdated', renderPlayerProfile);
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (!document.getElementById('player-profile-modal').classList.contains('hidden')) {
+          closePlayerProfile();
+          return;
+        }
         closeSettingsPanel();
         closeGameInfo();
       }
@@ -2993,6 +3413,147 @@
 
 
   <script>
+    const welcomeTutorialSteps = [
+      {
+        icon: '✊',
+        title: 'Know the winning moves',
+        description: 'The classic rules power every round. Pick the right counter, or mix up your throws to keep your rival guessing.',
+        points: ['Rock beats scissors.', 'Scissors beats paper.', 'Paper beats rock. Matching moves are a draw.']
+      },
+      {
+        icon: '🏆',
+        title: 'Choose your rival & match',
+        description: 'Join the Arena, enter a name, and choose an opponent. Set the length of your showdown in the Game Menu.',
+        points: ['Maya and Kai bring different rival personalities.', 'Choose Best of 3, Best of 5, or Endless in Match Format.', 'Best of 3 is first to 2 wins; Best of 5 is first to 3.']
+      },
+      {
+        icon: '🎮',
+        title: 'Pick how you want to play',
+        description: 'Manual play is ready by default and never needs camera access. Camera gestures are always optional.',
+        points: ['Manual: tap Rock, Paper, or Scissors to throw.', 'Camera: choose Camera gestures, then enable your camera when ready.', 'You can switch modes before a match; the camera can be turned off any time.']
+      },
+      {
+        icon: '📷',
+        title: 'Make your move',
+        description: 'In manual mode, tap a move button. In camera mode, hold a clear hand sign in the frame and check the on-screen recognition.',
+        points: ['Camera mode: tap Throw when your gesture is recognized.', 'The camera asks for permission only after you enable it.', 'Your rival reveals their move after the round countdown.']
+      },
+      {
+        icon: '⚡',
+        title: 'Let Auto mode handle the rhythm',
+        description: 'Auto is an optional camera-play shortcut for hands-free rounds. Turn it on or off from the camera controls or Game Menu.',
+        points: ['Auto starts a round when it recognizes your hand sign.', 'It can start the next round after your rival finishes speaking.', 'Leave Auto off if you prefer to review each throw and tap Throw yourself.']
+      },
+      {
+        icon: '📊',
+        title: 'Follow the score & your history',
+        description: 'The scoreboard updates after each round. Win streaks add a little extra bragging-rights energy.',
+        points: ['Wins and losses change the score; draws leave it unchanged.', 'Round History keeps your latest 50 rounds on this device.', 'Reset Score resets the current score, not your round history.']
+      },
+      {
+        icon: '🎚️',
+        title: 'Make the Arena yours',
+        description: 'Open the menu from the game header to tune the match, sound, and look to your liking.',
+        points: ['Set AI Difficulty to Easy, Adaptive, or Hard.', 'Adjust voice/SFX and music separately; choose Off to stop background music.', 'Use the Sound button to mute all audio, or switch between day and night themes.']
+      },
+      {
+        icon: '🚀',
+        title: 'Train, improve, and come back stronger',
+        description: 'Your first match is only the beginning. Explore the other parts of RPS Arena whenever you want a new challenge.',
+        points: ['Strategy Lab helps you practice reads and counters.', 'Profile & Career keeps your saved name, XP, ranks, match history, and achievements together.', 'That is the whole Arena loop: choose, throw, learn, and run it back.']
+      }
+    ];
+
+    let welcomeTutorialIndex = 0;
+    let welcomeTutorialReturnFocus = null;
+
+    function renderWelcomeTutorialStep() {
+      const step = welcomeTutorialSteps[welcomeTutorialIndex];
+      const tutorial = document.getElementById('welcome-tutorial');
+      const content = tutorial.querySelector('.tutorial-content');
+      const points = document.getElementById('tutorial-points');
+      const progress = tutorial.querySelector('.tutorial-progress');
+      document.getElementById('tutorial-visual').textContent = step.icon;
+      document.getElementById('tutorial-step-count').textContent =
+        `Step ${String(welcomeTutorialIndex + 1).padStart(2, '0')} · ${String(welcomeTutorialSteps.length).padStart(2, '0')}`;
+      document.getElementById('tutorial-title').textContent = step.title;
+      document.getElementById('tutorial-description').textContent = step.description;
+      points.replaceChildren(...step.points.map((point) => {
+        const item = document.createElement('li');
+        item.textContent = point;
+        return item;
+      }));
+      progress.setAttribute('aria-valuenow', String(welcomeTutorialIndex + 1));
+      document.getElementById('tutorial-progress-fill').style.width =
+        `${((welcomeTutorialIndex + 1) / welcomeTutorialSteps.length) * 100}%`;
+      document.getElementById('tutorial-back').disabled = welcomeTutorialIndex === 0;
+      document.getElementById('tutorial-next').textContent =
+        welcomeTutorialIndex === welcomeTutorialSteps.length - 1 ? "Let's play →" : 'Next →';
+      content.classList.remove('tutorial-step-changing');
+      void content.offsetWidth;
+      content.classList.add('tutorial-step-changing');
+    }
+
+    function openWelcomeTutorial() {
+      const tutorial = document.getElementById('welcome-tutorial');
+      if (!tutorial) return;
+      welcomeTutorialReturnFocus = document.activeElement;
+      welcomeTutorialIndex = 0;
+      renderWelcomeTutorialStep();
+      tutorial.classList.remove('hidden');
+      document.getElementById('tutorial-close').focus();
+    }
+    window.openWelcomeTutorial = openWelcomeTutorial;
+
+    function closeWelcomeTutorial(returnFocus = true) {
+      const tutorial = document.getElementById('welcome-tutorial');
+      if (!tutorial || tutorial.classList.contains('hidden')) return;
+      tutorial.classList.add('hidden');
+      if (returnFocus && welcomeTutorialReturnFocus instanceof HTMLElement) {
+        welcomeTutorialReturnFocus.focus();
+      }
+    }
+    window.closeWelcomeTutorial = closeWelcomeTutorial;
+
+    function moveTutorial(direction) {
+      const nextIndex = welcomeTutorialIndex + direction;
+      if (direction > 0 && welcomeTutorialIndex === welcomeTutorialSteps.length - 1) {
+        closeWelcomeTutorial(false);
+        enterArenaFromSplash();
+        return;
+      }
+      if (nextIndex < 0 || nextIndex >= welcomeTutorialSteps.length) return;
+      welcomeTutorialIndex = nextIndex;
+      renderWelcomeTutorialStep();
+    }
+    window.moveTutorial = moveTutorial;
+
+    document.addEventListener('keydown', (event) => {
+      const tutorial = document.getElementById('welcome-tutorial');
+      if (!tutorial || tutorial.classList.contains('hidden')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeWelcomeTutorial();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        moveTutorial(1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        moveTutorial(-1);
+      } else if (event.key === 'Tab') {
+        const focusable = Array.from(tutorial.querySelectorAll('button:not(:disabled)'));
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
     function enterArenaFromSplash() {
       const splash = document.getElementById('splash-landing');
       if (!splash || splash.classList.contains('hidden')) return;

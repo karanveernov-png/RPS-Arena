@@ -191,6 +191,29 @@
     /* ============================================================
        2. APPLICATION STATE & SMOOTH ANIMATION INTERPOLATORS
        ============================================================ */
+    const MATCH_HISTORY_STORAGE_KEY = 'rpsArena.matchHistory.v1';
+    const VALID_MOVES = ['rock', 'paper', 'scissors'];
+
+    function loadMatchHistory() {
+      try {
+        const raw = localStorage.getItem(MATCH_HISTORY_STORAGE_KEY);
+        if (!raw) return [];
+        const saved = JSON.parse(raw);
+        if (!Array.isArray(saved)) return [];
+        return saved.filter((match) =>
+          match && typeof match === 'object' &&
+          VALID_MOVES.includes(match.playerMove) &&
+          VALID_MOVES.includes(match.opponentMove) &&
+          typeof match.opponentName === 'string' &&
+          ['player', 'opp', 'draw'].includes(match.outcome) &&
+          Number.isFinite(match.playedAt) && match.playedAt > 0
+        ).slice(0, 50);
+      } catch (error) {
+        console.warn('Could not restore saved round history.', error);
+        return [];
+      }
+    }
+
     const state = {
       character: 'maya',
       styleByChar: { maya: 'signature', kai: 'signature' },
@@ -232,7 +255,7 @@
       isPlayingRound: false,
       scores: { player: 0, opp: 0, streak: 0, oppStreak: 0 },
       history: [],
-      matchHistory: [],
+      matchHistory: loadMatchHistory(),
 
       // 100% Guaranteed Audible Web Audio Melodious Synthesizer State
       muted: false,
@@ -1889,6 +1912,7 @@
       state.musicStopFns.forEach(fn => { try { fn(); } catch (e) {} });
       state.musicStopFns = [];
       state.musicPlaying = false;
+      state.musicSystemIndex = -1;
     }
 
     function setMusicVolume(v) {
@@ -5155,6 +5179,7 @@
           playedAt: Date.now(),
         });
         state.matchHistory.length = Math.min(state.matchHistory.length, 50);
+        saveMatchHistory();
         window.dispatchEvent(new CustomEvent('rps:roundComplete', {
           detail: { playerMove, outcome },
         }));
@@ -5216,43 +5241,77 @@
     function renderMatchHistory() {
       const list = document.getElementById('match-history-list');
       const summary = document.getElementById('match-history-summary');
-      if (!list || !summary) return;
+      const profileList = document.getElementById('profile-history-list');
+      const profileSummary = document.getElementById('profile-history-summary');
 
-      list.replaceChildren();
       const wins = state.matchHistory.filter(match => match.outcome === 'player').length;
       const losses = state.matchHistory.filter(match => match.outcome === 'opp').length;
       const draws = state.matchHistory.filter(match => match.outcome === 'draw').length;
-      summary.textContent = `${state.matchHistory.length} rounds · ${wins} wins · ${losses} losses · ${draws} draws`;
+      const summaryText = `${state.matchHistory.length} saved rounds · ${wins} wins · ${losses} losses · ${draws} draws`;
+      if (summary) summary.textContent = summaryText;
+      if (profileSummary) profileSummary.textContent = summaryText;
 
       if (state.matchHistory.length === 0) {
         const empty = document.createElement('li');
         empty.className = 'history-empty';
-        empty.textContent = 'Your completed rounds will appear here.';
-        list.appendChild(empty);
+        empty.textContent = 'Your rounds will be saved here on this device.';
+        [list, profileList].filter(Boolean).forEach((target) => {
+          target.replaceChildren(empty.cloneNode(true));
+        });
         return;
       }
 
-      state.matchHistory.forEach(match => {
-        const item = document.createElement('li');
-        item.className = 'history-entry';
+      [list, profileList].filter(Boolean).forEach((target) => target.replaceChildren());
+      state.matchHistory.forEach((match) => {
+        const targets = [list, profileList].filter(Boolean);
+        targets.forEach((target) => {
+          const item = document.createElement('li');
+          item.className = 'history-entry';
 
-        const details = document.createElement('div');
-        const moves = document.createElement('strong');
-        moves.textContent = `You: ${match.playerMove} · ${match.opponentName}: ${match.opponentMove}`;
-        const time = document.createElement('time');
-        const playedAt = new Date(match.playedAt);
-        time.dateTime = playedAt.toISOString();
-        time.textContent = playedAt.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-        details.append(moves, time);
+          const details = document.createElement('div');
+          const moves = document.createElement('strong');
+          moves.textContent = `You: ${match.playerMove} · ${match.opponentName}: ${match.opponentMove}`;
+          const time = document.createElement('time');
+          const playedAt = new Date(match.playedAt);
+          time.dateTime = playedAt.toISOString();
+          time.textContent = playedAt.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+          details.append(moves, time);
 
-        const result = document.createElement('span');
-        result.className = `history-result history-${match.outcome}`;
-        result.textContent = match.outcome === 'player' ? 'Win' : match.outcome === 'opp' ? 'Loss' : 'Draw';
+          const result = document.createElement('span');
+          result.className = `history-result history-${match.outcome}`;
+          result.textContent = match.outcome === 'player' ? 'Win' : match.outcome === 'opp' ? 'Loss' : 'Draw';
 
-        item.append(details, result);
-        list.appendChild(item);
+          item.append(details, result);
+          target.appendChild(item);
+        });
       });
     }
+
+    function saveMatchHistory() {
+      try {
+        localStorage.setItem(MATCH_HISTORY_STORAGE_KEY, JSON.stringify(state.matchHistory));
+        return true;
+      } catch (error) {
+        console.error('Could not save round history.', error);
+        if (window.showToast) window.showToast('Round history could not be saved on this device.', 3600);
+        return false;
+      }
+    }
+
+    function clearMatchHistory() {
+      try {
+        localStorage.removeItem(MATCH_HISTORY_STORAGE_KEY);
+      } catch (error) {
+        console.error('Could not clear saved round history.', error);
+        if (window.showToast) window.showToast('Round history could not be cleared on this device.', 3600);
+        return false;
+      }
+      state.matchHistory = [];
+      renderMatchHistory();
+      return true;
+    }
+
+    window.clearMatchHistory = clearMatchHistory;
 
     function resetScores() {
       playStudioSFX('click');
@@ -5285,6 +5344,7 @@
       setLighting('golden', true);
       selectCharacter(startCharId, true);
       setHandPose('rock', 'idle');
+      renderMatchHistory();
 
       // Unlock AudioContext on first user gesture anywhere on page
       ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt => {

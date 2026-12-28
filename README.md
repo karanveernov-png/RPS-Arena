@@ -44,7 +44,8 @@
 
 RPS Arena turns the classic three-throw game into a responsive, camera-optional
 experience. Challenge adaptive AI opponents, practice counters in **Strategy
-Lab**, and build a **Solo Career** with XP, ranks, streaks, and achievements.
+Lab**, and track XP, ranks, streaks, and achievements in the combined
+**Profile & Career** section.
 
 No account is required. Manual play works without a camera; gesture play is
 opt-in.
@@ -54,9 +55,10 @@ opt-in.
 | Feature | What you get |
 | --- | --- |
 | **Play your way** | Choose manual Rock-Paper-Scissors or optionally enable camera gestures. |
+| **Guided first steps** | Take the animated welcome-page tour to learn the controls, match settings, audio, and extra modes. |
 | **Adaptive rivals** | Maya and Kai learn from your recent throws and adjust their strategy. |
 | **Strategy Lab** | Practice counters and learn habits for mixing up your moves. |
-| **Solo Career** | Earn XP, level up, build streaks, and unlock achievements. |
+| **Profile & Career** | Manage your saved player name and review XP, stats, round history, and achievements together. |
 | **A living arena** | Animated characters, match reactions, voice options, sound effects, and generative music. |
 | **Built for phones** | Responsive controls, touch-friendly layouts, and installable web-app icons. |
 
@@ -77,7 +79,7 @@ manual play does not need camera permission.
 1. Start with **manual play** for a camera-free match.
 2. Choose a rival and match format.
 3. Select **camera gestures** only if you want to play with your hand.
-4. Visit **Strategy Lab** to practice, or **Solo Career** to see your progress.
+4. Open **Profile & Career** from the game menu to see your progress, or visit **Strategy Lab** to practice.
 
 ## Android APK
 
@@ -145,8 +147,9 @@ quality, hand position, and individual gestures can affect recognition.
 | Data | How it is handled |
 | --- | --- |
 | **Career progress** | Saved in this browser's Local Storage as `rpsArena.soloProgress.v1`. It remains after closing the app, but does not sync across devices. Clearing this site's data resets it. |
+| **Player profile** | Name and selected gender are saved in this browser's Local Storage as `rpsArena.playerProfile.v1`. The welcome screen greets returning players and the name is prefilled. |
+| **Round history** | The latest 50 rounds are saved in this browser's Local Storage as `rpsArena.matchHistory.v1`. Resetting the score does not erase this history. |
 | **Account and login** | There is no account system, authentication, or server-side player database. |
-| **Player name and rival choice** | Kept in memory for the current session; not saved as a profile. |
 | **Play and voice preferences** | Saved locally in this browser. |
 | **Camera** | Optional; camera play is only requested after the player chooses that mode. |
 | **ElevenLabs voice** | Optional. A user-provided API key is stored in browser storage; when enabled, spoken text is sent directly from the browser to ElevenLabs. |
@@ -201,7 +204,7 @@ terms; see [Credits](#credits) and the notices that accompany those materials.
 | --- | --- |
 | [`index.html`](index.html) | Splash screen, onboarding, arena, and game interface |
 | [`training.html`](training.html) | Strategy Lab and counter drill |
-| [`career.html`](career.html) | Solo Career, statistics, and achievements |
+| [`career.html`](career.html) | Legacy standalone career view; the in-game Profile & Career section is the main destination |
 | [`js/`](js/) | Game engine, AI, gesture recognition, and progression |
 | [`model/`](model/) | Trained classifier weights and metrics |
 | [`assets/`](assets/) | Character art, icons, sounds, and showcase media |

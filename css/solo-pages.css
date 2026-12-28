@@ -199,9 +199,18 @@ a:focus-visible {
 .career-level-top,
 .section-title-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.8rem;
+}
+
+.career-level-top > div {
+  min-width: 0;
+}
+
+.level-number {
+  flex-shrink: 0;
 }
 
 .pill {
@@ -504,11 +513,17 @@ a:focus-visible {
 
 .xp-copy {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem;
   margin: 1.35rem 0 0.55rem;
   color: var(--muted);
   font-size: 0.68rem;
+}
+
+.xp-copy > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .career-stats {

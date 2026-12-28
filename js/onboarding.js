@@ -7,10 +7,54 @@
 // before this one).
 // ============================================================================
 (function () {
-  const player = { name: '', gender: 'unspecified' };
+  const PLAYER_PROFILE_STORAGE_KEY = 'rpsArena.playerProfile.v1';
+
+  function loadPlayerProfile() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PLAYER_PROFILE_STORAGE_KEY) || 'null');
+      const validGenders = ['female', 'male', 'nonbinary', 'unspecified'];
+      return {
+        name: typeof saved?.name === 'string' ? saved.name.trim().slice(0, 24) : '',
+        gender: validGenders.includes(saved?.gender) ? saved.gender : 'unspecified',
+      };
+    } catch (error) {
+      console.warn('Could not restore the player profile.', error);
+      return { name: '', gender: 'unspecified' };
+    }
+  }
+
+  const player = loadPlayerProfile();
   window.playerProfile = player;
 
   function byId(id) { return document.getElementById(id); }
+
+  function savePlayerProfile() {
+    try {
+      localStorage.setItem(PLAYER_PROFILE_STORAGE_KEY, JSON.stringify(player));
+      window.dispatchEvent(new CustomEvent('rps:profileUpdated'));
+      const welcomeName = byId('welcome-player-name');
+      const welcomeMessage = byId('welcome-back-message');
+      if (welcomeName && welcomeMessage) {
+        welcomeName.textContent = player.name;
+        welcomeMessage.classList.toggle('hidden', !player.name);
+      }
+      return true;
+    } catch (error) {
+      console.error('Could not save the player profile.', error);
+      if (window.showToast) window.showToast('Your profile could not be saved on this device.', 3600);
+      return false;
+    }
+  }
+
+  function updatePlayerProfileName(name) {
+    const cleanName = typeof name === 'string' ? name.trim().slice(0, 24) : '';
+    if (!cleanName) return false;
+    player.name = cleanName;
+    if (nameInput) nameInput.value = cleanName;
+    refreshContinueEnabled();
+    return savePlayerProfile();
+  }
+  window.updatePlayerProfileName = updatePlayerProfileName;
 
   let currentPlayMode = 'manual';
 
@@ -61,10 +105,20 @@
   const nameInput = byId('onboard-name');
   const continueBtn = byId('onboard-continue');
   const genderBtns = document.querySelectorAll('.onboard-gender-btn');
+  nameInput.value = player.name;
+  if (player.name) {
+    byId('welcome-player-name').textContent = player.name;
+    byId('welcome-back-message').classList.remove('hidden');
+  }
+  const savedGenderBtn = Array.from(genderBtns).find((btn) => btn.dataset.gender === player.gender);
+  if (savedGenderBtn) {
+    savedGenderBtn.classList.add('border-amber-300/70', 'bg-amber-400/10', 'text-amber-100');
+  }
 
   function refreshContinueEnabled() {
     continueBtn.disabled = nameInput.value.trim().length === 0;
   }
+  refreshContinueEnabled();
   nameInput.addEventListener('input', refreshContinueEnabled);
 
   genderBtns.forEach((btn) => {
@@ -77,6 +131,7 @@
 
   continueBtn.addEventListener('click', () => {
     player.name = nameInput.value.trim().slice(0, 24) || 'Player';
+    savePlayerProfile();
     byId('onboard-step-1').classList.add('hidden');
     byId('onboard-step-2').classList.remove('hidden');
     byId('onboard-step-2-sub').textContent =
@@ -248,17 +303,20 @@
   const musicGrid = byId('music-grid');
   const musicVolSlider = byId('music-vol-slider');
   const musicVolVal = byId('music-vol-val');
+  const musicStatus = byId('music-status');
 
   function renderMusicGrid() {
     musicGrid.innerHTML = '';
     const offBtn = document.createElement('button');
     offBtn.textContent = 'Off';
     offBtn.dataset.musicIndex = '-1';
+    offBtn.setAttribute('aria-label', 'Turn background music off');
     musicGrid.appendChild(offBtn);
 
     MUSIC_SYSTEMS.forEach((sys, idx) => {
       const btn = document.createElement('button');
       btn.dataset.musicIndex = String(idx);
+      btn.setAttribute('aria-label', `Play ${sys.name} background music`);
       btn.innerHTML = `<span class="font-semibold">${sys.name}</span><span class="block text-[10px] opacity-70">${sys.mood}</span>`;
       musicGrid.appendChild(btn);
     });
@@ -281,7 +339,9 @@
       // `state` is declared with `const` at the top level of character-engine.js;
       // classic (non-module) <script> tags in the same document share that
       // top-level lexical scope, so it's readable here as a bare identifier.
-      const active = idx === (typeof state !== 'undefined' ? state.musicSystemIndex : -2);
+      const activeIndex = typeof state !== 'undefined' ? state.musicSystemIndex : -2;
+      const active = idx === activeIndex;
+      btn.setAttribute('aria-pressed', String(active));
       btn.classList.toggle('border-amber-300/60', active);
       btn.classList.toggle('bg-amber-400/12', active);
       btn.classList.toggle('text-amber-200', active);
@@ -289,6 +349,16 @@
       btn.classList.toggle('bg-white/[0.02]', !active);
       btn.classList.toggle('text-zinc-300', !active);
     });
+    if (musicStatus) {
+      const activeIndex = typeof state !== 'undefined' ? state.musicSystemIndex : -1;
+      const activeButton = musicGrid.querySelector(`[data-music-index="${activeIndex}"]`);
+      const trackName = activeButton && activeIndex >= 0
+        ? activeButton.querySelector('.font-semibold').textContent
+        : '';
+      musicStatus.textContent = trackName
+        ? `Now playing: ${trackName}`
+        : 'Background music is off';
+    }
   }
 
   musicVolSlider.addEventListener('input', () => {
