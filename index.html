@@ -2404,11 +2404,6 @@
         <p id="welcome-back-message" class="hidden mt-1 text-[11px] font-semibold tracking-wide text-amber-100/85">
           Welcome back, <strong id="welcome-player-name"></strong>
         </p>
-        <button id="btn-welcome-tutorial" type="button" class="splash-tutorial-btn" onclick="openWelcomeTutorial()">
-          <span class="tutorial-spark" aria-hidden="true">✦</span>
-          <span>Take the guided tour</span>
-          <span aria-hidden="true">→</span>
-        </button>
       </div>
 
       <div class="splash-orbs" aria-hidden="true">
@@ -2435,6 +2430,11 @@
         <div class="splash-feat-item"><span class="splash-feat-icon">🏆</span><span>Best of 3<br/>&amp; Best of 5</span></div>
         <div class="splash-feat-item"><span class="splash-feat-icon">🎙️</span><span>Real Voice<br/>Opponents</span></div>
       </div>
+      <button id="btn-welcome-tutorial" type="button" class="splash-tutorial-btn w-full" onclick="openWelcomeTutorial()">
+        <span class="tutorial-spark" aria-hidden="true">✦</span>
+        <span>Take the guided tour</span>
+        <span aria-hidden="true">→</span>
+      </button>
       <button id="btn-join-arena" type="button" onclick="enterArenaFromSplash()" class="splash-join-btn">
         <span>JOIN THE ARENA</span>
         <span aria-hidden="true">▶</span>
