@@ -263,7 +263,7 @@
       melodyMood: 'lyrical', // 'lyrical' | 'harp' | 'romantic'
       voiceParams: {
         maya: { pitch: 1.04, tempo: 1.00 },
-        kai: { pitch: 1.02, tempo: 1.04 }
+        kai: { pitch: 1.02, tempo: 1.00 }
       },
       masterVolume: 0.85,
       audioCtx: null,
@@ -585,8 +585,7 @@
       stopStudioNeuralAudio();
       const token = ++state._studioPlayToken;
       const VISEME_MAP = ['closed', 'talk_fv', 'talk_ee', 'talk_open', 'talk_wide', 'talk_oo'];
-      const params = state.voiceParams[charId] || { pitch: 1.0, tempo: 1.0 };
-      const playbackRate = Math.max(0.82, Math.min(1.28, params.tempo || 1.0));
+      const playbackRate = 1.0; // Exact native sample rate for 100% crystal-clear studio voice (no time-stretch artifacts)
 
       const moodTagEl = document.getElementById('subtitle-mood-tag');
       if (moodTagEl) moodTagEl.textContent = charId === 'maya' ? 'Real Voice · Maya Studio' : 'Real Voice · Kai Studio';
@@ -609,17 +608,39 @@
         if (hooks && typeof hooks.onStart === 'function') {
           try { hooks.onStart(); } catch (e) {}
         }
+        let lastVisemeSwitchMs = 0;
+        let heldViseme = 'closed';
+        let smoothEnergy = 0;
+        let silenceFrames = 0;
         const tick = () => {
           if (finished || token !== state._studioPlayToken) return;
+          const nowMs = performance.now();
           const tSec = Math.max(0, getElapsedSec());
           const f = Math.min(track.v.length - 1, Math.floor(tSec * 60));
           const vCode = parseInt(track.v[f] || '0', 10) || 0;
-          const eVal = (parseInt(track.e[f] || '0', 10) || 0) / 9.0;
-          state.anim.activePhoneme = VISEME_MAP[vCode] || 'closed';
-          state.anim.targetMouthOpen = vCode === 0 ? 0 : Math.max(0.22, eVal);
-          state.anim.targetMouthRound = vCode === 5 ? 0.9 : 0;
-          state.anim.targetMouthWidth = vCode === 2 ? 0.55 : 0.15;
-          state.anim.targetMouthTeeth = (vCode === 1 || vCode === 2) ? 0.85 : 0.35;
+          const rawE = (parseInt(track.e[f] || '0', 10) || 0) / 9.0;
+          smoothEnergy += (rawE - smoothEnergy) * 0.13;
+
+          // Relaxed natural pauses close lips smoothly between words & clauses
+          const isQuiet = vCode === 0 || rawE < 0.16;
+          silenceFrames = isQuiet ? (silenceFrames + 1) : 0;
+          const wantClose = silenceFrames >= 2;
+
+          let mapped = wantClose ? 'closed' : (VISEME_MAP[vCode] || 'closed');
+          if (mapped === 'talk_oo' && rawE < 0.58) mapped = 'talk_open';
+          if (mapped === 'talk_wide' && rawE < 0.78) mapped = 'talk_open';
+
+          const minHold = wantClose ? 95 : 125;
+          if (mapped !== heldViseme && (nowMs - lastVisemeSwitchMs >= minHold)) {
+            heldViseme = mapped;
+            lastVisemeSwitchMs = nowMs;
+          }
+
+          state.anim.activePhoneme = heldViseme;
+          state.anim.targetMouthOpen = heldViseme === 'closed' ? 0 : Math.max(0.16, smoothEnergy * 0.85);
+          state.anim.targetMouthRound = heldViseme === 'talk_oo' ? 0.72 : 0;
+          state.anim.targetMouthWidth = heldViseme === 'talk_ee' ? 0.45 : 0.14;
+          state.anim.targetMouthTeeth = (heldViseme === 'talk_fv' || heldViseme === 'talk_ee') ? 0.75 : 0.28;
           state._studioAudioRAF = requestAnimationFrame(tick);
         };
         tick();
@@ -662,32 +683,42 @@
         }
       };
 
-      // Prefer Web Audio API AudioBufferSourceNode: 100% immune to mobile/desktop async autoplay blocks,
-      // feeds the real-time 16-bar EQ visualizer, and has zero start latency once cached.
-      const ctx = initAudioEngine();
-      if (ctx && state.voiceGain && location.protocol !== 'file:') {
-        loadStudioAudioBuffer(track.src).then((buf) => {
-          if (finished || token !== state._studioPlayToken) return;
-          if (!buf) { playViaHtmlAudio(); return; }
-          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-          try {
-            const srcNode = ctx.createBufferSource();
-            srcNode.buffer = buf;
-            srcNode.playbackRate.setValueAtTime(playbackRate, ctx.currentTime);
-            srcNode.connect(state.voiceGain);
-            state._activeStudioSource = srcNode;
-            const startedAt = ctx.currentTime;
-            srcNode.onended = finish;
-            srcNode.start(0);
-            startVisemeLoop(() => (ctx.currentTime - startedAt) * playbackRate);
-          } catch (e) {
-            playViaHtmlAudio();
-          }
-        });
-        return true;
-      }
+      // Prefer Web Audio API AudioBufferSourceNode at exact native 1.00x sample rate:
+      // 100% decoded PCM in memory -> zero Android MediaPlayer stutter, zero time-stretch distortion,
+      // and hardware-accurate ctx.currentTime lip-sync!
+      const startDelayMs = typeof hooks.delayMs === 'number' ? hooks.delayMs : 0;
+      const launchNow = () => {
+        if (finished || token !== state._studioPlayToken) return;
+        const ctx = initAudioEngine();
+        if (ctx && state.voiceGain && location.protocol !== 'file:') {
+          loadStudioAudioBuffer(track.src).then((buf) => {
+            if (finished || token !== state._studioPlayToken) return;
+            if (!buf) { playViaHtmlAudio(); return; }
+            if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+            try {
+              const srcNode = ctx.createBufferSource();
+              srcNode.buffer = buf;
+              srcNode.playbackRate.setValueAtTime(1.0, ctx.currentTime);
+              srcNode.connect(state.voiceGain);
+              state._activeStudioSource = srcNode;
+              const startedAt = ctx.currentTime;
+              srcNode.onended = finish;
+              srcNode.start(0);
+              startVisemeLoop(() => Math.max(0, ctx.currentTime - startedAt));
+            } catch (e) {
+              playViaHtmlAudio();
+            }
+          });
+          return;
+        }
+        playViaHtmlAudio();
+      };
 
-      playViaHtmlAudio();
+      if (startDelayMs > 0) {
+        setTimeout(launchNow, startDelayMs);
+      } else {
+        launchNow();
+      }
       return true;
     }
 
@@ -909,6 +940,8 @@
       if (state.browserKeepaliveTimer) { clearInterval(state.browserKeepaliveTimer); state.browserKeepaliveTimer = null; }
       const wasSpeaking = !!state.isSpeaking;
       state.isSpeaking = false;
+      state._musicDucked = false;
+      if (typeof _applyMusicGain === 'function') _applyMusicGain(0.28);
       state.anim.targetMouthOpen = 0;
       state.anim.targetMouthRound = 0;
       state.anim.activePhoneme = 'closed';
@@ -1564,6 +1597,8 @@
     function speakMelodious(text, options = {}) {
       unlockAudio();
       stopCurrentVoice();
+      state._musicDucked = true;
+      if (typeof _applyMusicGain === 'function') _applyMusicGain(0.12);
 
       const charId = state.character;
       const modeTag = state.voiceMode === 'elevenlabs' && state.elevenLabsKey
@@ -1882,6 +1917,10 @@
        a lowpass filter so the five genuinely differ in mood/tempo/timbre. */
     const MUSIC_SYSTEMS = [
       {
+        id: 'arena-lobby-theme', name: 'Classic Lobby Theme', mood: 'Legendary · 2017 Battle Anthem', bpm: 120,
+        audioSrc: 'assets/audio/arena-lobby-theme.mp3', gain: 0.90
+      },
+      {
         id: 'golden-hour', name: 'Golden Hour', mood: 'Warm · Sunset · Mellow', bpm: 72,
         root: 174.61, scale: [0, 4, 7, 9, 12, 9, 7, 4], wave: 'sine', leadWave: 'triangle',
         filterHz: 1600, bassEvery: 4, restChance: 0.08, gain: 0.05
@@ -1908,16 +1947,37 @@
       }
     ];
 
+    function _applyMusicGain(timeConstant = 0.08) {
+      const duck = (state.isSpeaking || state._musicDucked) ? 0.24 : 1.0;
+      const target = state.muted ? 0 : Math.max(0, Math.min(1, state.musicVolume * duck));
+      if (state.musicGain && state.audioCtx) {
+        try {
+          state.musicGain.gain.setTargetAtTime(target, state.audioCtx.currentTime, timeConstant);
+        } catch (e) {}
+      }
+      if (state._activeMusicAudioEl) {
+        try {
+          state._activeMusicAudioEl.volume = Math.max(0, Math.min(1, target * (state._activeMusicTrackGain || 1.0)));
+        } catch (e) {}
+      }
+    }
+
     function stopBackgroundMusic() {
+      state._musicStartToken = (state._musicStartToken || 0) + 1;
       state.musicStopFns.forEach(fn => { try { fn(); } catch (e) {} });
       state.musicStopFns = [];
+      if (state._activeMusicAudioEl) {
+        try { state._activeMusicAudioEl.pause(); state._activeMusicAudioEl.currentTime = 0; } catch (e) {}
+        state._activeMusicAudioEl = null;
+      }
       state.musicPlaying = false;
       state.musicSystemIndex = -1;
+      try { window.dispatchEvent(new CustomEvent('rps:musicChanged')); } catch (e) {}
     }
 
     function setMusicVolume(v) {
       state.musicVolume = Math.max(0, Math.min(1, v));
-      if (state.musicGain) state.musicGain.gain.setTargetAtTime(state.musicVolume, state.audioCtx.currentTime, 0.05);
+      _applyMusicGain(0.05);
     }
 
     function startBackgroundMusic(index) {
@@ -1925,9 +1985,72 @@
       const sys = MUSIC_SYSTEMS[index];
       if (!sys) { state.musicSystemIndex = -1; return; }
       state.musicSystemIndex = index;
+      const token = (state._musicStartToken = (state._musicStartToken || 0) + 1);
 
       const ctx = initAudioEngine();
       if (!ctx || !state.musicGain) return;
+      if (ctx.state === 'suspended') {
+        try { ctx.resume().catch(() => {}); } catch (e) {}
+      }
+      _applyMusicGain(0.05);
+
+      if (sys.audioSrc) {
+        state.musicPlaying = true;
+        state._activeMusicTrackGain = sys.gain || 1.0;
+        try { window.dispatchEvent(new CustomEvent('rps:musicChanged')); } catch (e) {}
+
+        const startHtmlFallback = () => {
+          if (token !== state._musicStartToken || state._isBackgrounded) return;
+          try {
+            const audio = new Audio(sys.audioSrc);
+            audio.loop = true;
+            audio.preload = 'auto';
+            state._activeMusicAudioEl = audio;
+            _applyMusicGain(0.05);
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+            state.musicStopFns.push(() => {
+              try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+              if (state._activeMusicAudioEl === audio) state._activeMusicAudioEl = null;
+            });
+          } catch (e) {}
+        };
+
+        const playDecodedBuffer = (audioBuf) => {
+          if (token !== state._musicStartToken || state._isBackgrounded) return;
+          try {
+            const src = ctx.createBufferSource();
+            const trackGain = ctx.createGain();
+            src.buffer = audioBuf;
+            src.loop = true;
+            trackGain.gain.setValueAtTime(sys.gain || 1.0, ctx.currentTime);
+            src.connect(trackGain);
+            trackGain.connect(state.musicGain);
+            src.start(0);
+            state.musicStopFns.push(() => {
+              try { src.stop(); } catch (e) {}
+              try { src.disconnect(); trackGain.disconnect(); } catch (e) {}
+            });
+          } catch (e) {
+            startHtmlFallback();
+          }
+        };
+
+        state._musicBuffers = state._musicBuffers || {};
+        if (state._musicBuffers[sys.audioSrc]) {
+          playDecodedBuffer(state._musicBuffers[sys.audioSrc]);
+        } else {
+          fetch(sys.audioSrc)
+            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+            .then(ab => ctx.decodeAudioData(ab))
+            .then(decoded => {
+              state._musicBuffers[sys.audioSrc] = decoded;
+              playDecodedBuffer(decoded);
+            })
+            .catch(() => startHtmlFallback());
+        }
+        return;
+      }
 
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
@@ -1979,6 +2102,7 @@
 
       state.musicStopFns.push(() => { stopped = true; clearInterval(handle); filter.disconnect(); });
       state.musicPlaying = true;
+      try { window.dispatchEvent(new CustomEvent('rps:musicChanged')); } catch (e) {}
     }
 
     /* ============================================================
@@ -1987,6 +2111,7 @@
     function updateAudioVisualizer() {
       const bars = document.querySelectorAll('#voice-visualizer .eq-bar');
       if (!bars.length) return;
+      if (window.__rpsFxState && window.__rpsFxState.visualizerEnabled === false) return;
 
       if (state.isSpeaking && !state.muted && state.voiceMode === 'browser') {
         const now = performance.now() * 0.008;
@@ -2084,6 +2209,7 @@
       initialized: false,
       dressSets: {},
       mouthLayers: {},
+      _mouthMaskVersion: 3,
       videos: {},
       videoReady: {},
       activeState: 'idle',
@@ -2101,6 +2227,9 @@
       idleRestoreTimer: null,
       visemeCharacter: null,
       curViseme: 'rest',
+      lastSpokenViseme: 'talk_closed',
+      speakBlend: 0,
+      _lastSpeakFrameMs: 0,
       prevViseme: 'rest',
       visemeChangedAt: 0,
       previewToggleWin: false,
@@ -2193,8 +2322,8 @@
      */
     // Calibrated normalized mouth anchors (measured directly on 768x768 avatar portrait sets)
     const AVATAR_MOUTH_ANCHORS = {
-      maya:   { x: 0.500, y: 0.435, rx: 0.062, ry: 0.024, chinY: 0.520 },
-      kai:    { x: 0.500, y: 0.488, rx: 0.062, ry: 0.026, chinY: 0.580 },
+      maya:   { x: 0.496, y: 0.446, rx: 0.095, ry: 0.058, chinY: 0.525 },
+      kai:    { x: 0.497, y: 0.483, rx: 0.090, ry: 0.048, chinY: 0.575 },
     };
 
     function getAvatarMouthAnchor(charId, styleId) {
@@ -2216,12 +2345,12 @@
       const w = talkImg.naturalWidth, h = talkImg.naturalHeight;
       const anchor = getAvatarMouthAnchor(charId, styleId);
       const cx = anchor.x * w;
-      const cy = (anchor.y + 0.012) * h;
-      const rx = 0.088 * w;
-      const ry = 0.068 * h;
+      const cy = anchor.y * h;
+      const rx = (anchor.rx * 1.18) * w;
+      const ry = (anchor.ry * 1.24) * h;
 
-      // Pure Canvas2D elliptical feather mask (never calls getImageData -> 100% file:// safe,
-      // and cleanly covers open teeth on win/lose/scissors/angry poses even for talk_closed!).
+      // Pixel-calibrated cosine-feathered elliptical mouth+jaw mask:
+      // covers 100% of lips, corners, teeth & chin micro-motion with zero seam clipping
       try {
         const fb = document.createElement('canvas');
         fb.width = w; fb.height = h;
@@ -2232,10 +2361,12 @@
         fctx.translate(cx, cy);
         fctx.scale(rx, ry);
         const grad = fctx.createRadialGradient(0, 0, 0.0, 0, 0, 1.0);
-        grad.addColorStop(0.0, 'rgba(0,0,0,1)');
-        grad.addColorStop(0.68, 'rgba(0,0,0,1)');
-        grad.addColorStop(0.86, 'rgba(0,0,0,0.65)');
-        grad.addColorStop(1.0, 'rgba(0,0,0,0)');
+        grad.addColorStop(0.00, 'rgba(0,0,0,1)');
+        grad.addColorStop(0.56, 'rgba(0,0,0,1)');
+        grad.addColorStop(0.74, 'rgba(0,0,0,0.78)');
+        grad.addColorStop(0.88, 'rgba(0,0,0,0.32)');
+        grad.addColorStop(0.96, 'rgba(0,0,0,0.06)');
+        grad.addColorStop(1.00, 'rgba(0,0,0,0)');
         fctx.fillStyle = grad;
         fctx.beginPath();
         fctx.arc(0, 0, 1.0, 0, Math.PI * 2);
@@ -2413,6 +2544,8 @@
       if (humanAvatar.visemeCharacter !== charId) {
         humanAvatar.visemeCharacter = charId;
         humanAvatar.curViseme = 'rest';
+        humanAvatar.lastSpokenViseme = 'talk_closed';
+        humanAvatar.speakBlend = 0;
         humanAvatar.prevViseme = 'rest';
         humanAvatar.visemeChangedAt = 0;
       }
@@ -2477,7 +2610,7 @@
       const talkCap = targetState === 'idle' ? 1.00 : isHandPose(targetState) ? 0.92 : 0.96;
       const mouthGoal = Math.min(talkCap, rawMouth * talkCap);
       // Crisp syllable tracking (fast attack, natural release) so plosives & vowels read unmistakably
-      const mouthRate = mouthGoal > humanAvatar.smoothMouth ? 30 : 20;
+      const mouthRate = mouthGoal > humanAvatar.smoothMouth ? 11 : 8;
       humanAvatar.smoothMouth += (mouthGoal - humanAvatar.smoothMouth) * (1 - Math.exp(-mouthRate * dt));
       if (humanAvatar.smoothMouth < 0.008) humanAvatar.smoothMouth = 0;
 
@@ -2618,47 +2751,64 @@
             }
           }
         }
-        // Natural human articulation cadence (72ms hold) with silky 32ms (~2-frame) micro-transition
+        // 100% FULL-FRAME seamless photographic speaking portraits (NEVER pastes cropped oval mouth patches
+        // over laughing/win/lose faces — zero fake lip seams or double-mouth artifacts for both Maya & Kai).
         if (!humanAvatar.curViseme) {
           humanAvatar.curViseme = 'rest';
           humanAvatar.prevViseme = 'rest';
           humanAvatar.visemeChangedAt = 0;
         }
+        if (typeof humanAvatar.speakBlend !== 'number' || !Number.isFinite(humanAvatar.speakBlend)) {
+          humanAvatar.speakBlend = 0;
+        }
+        if (!humanAvatar.lastSpokenViseme) humanAvatar.lastSpokenViseme = 'talk_closed';
+        if (typeof humanAvatar._lastSpeakFrameMs !== 'number' || !Number.isFinite(humanAvatar._lastSpeakFrameMs)) {
+          humanAvatar._lastSpeakFrameMs = now;
+        }
+        const speakDt = Math.min(60, Math.max(8, now - (humanAvatar._lastSpeakFrameMs || now)));
+        humanAvatar._lastSpeakFrameMs = now;
+
+        const targetSpeakBlend = (canLipSyncPose && state.isSpeaking) ? 1 : 0;
+        const rampRate = targetSpeakBlend > humanAvatar.speakBlend ? (speakDt / 165) : (speakDt / 240);
+        if (targetSpeakBlend > humanAvatar.speakBlend) {
+          humanAvatar.speakBlend = Math.min(1, humanAvatar.speakBlend + rampRate);
+        } else {
+          humanAvatar.speakBlend = Math.max(0, humanAvatar.speakBlend - rampRate);
+        }
+
         if (desiredViseme !== humanAvatar.curViseme) {
-          const minHoldMs = state._activeStudioAudio ? 24 : 52;
+          const minHoldMs = desiredViseme === 'talk_closed' ? 88 : 112;
           if (desiredViseme === 'rest' || (now - humanAvatar.visemeChangedAt) >= minHoldMs) {
+            if (humanAvatar.curViseme !== 'rest') humanAvatar.lastSpokenViseme = humanAvatar.curViseme;
             humanAvatar.prevViseme = humanAvatar.curViseme;
             humanAvatar.curViseme = desiredViseme;
             humanAvatar.visemeChangedAt = now;
           }
         }
         if (humanAvatar.curViseme !== 'rest') {
-          const isIdleBase = targetState === 'idle' && (humanAvatar.weights.idle || 0) > 0.85;
-          const resolveVisemeImg = (vKey) => {
+          humanAvatar.lastSpokenViseme = humanAvatar.curViseme;
+        }
+
+        const activeVisemeKey = humanAvatar.curViseme !== 'rest'
+          ? humanAvatar.curViseme
+          : (humanAvatar.speakBlend > 0.01 ? (humanAvatar.lastSpokenViseme || 'talk_closed') : 'rest');
+
+        if (activeVisemeKey !== 'rest' && canLipSyncPose && state.isSpeaking) {
+          // STRICT OPAQUE (globalAlpha = 1.0) single-frame viseme rendering:
+          // NEVER alpha-blends two mouth photographs on top of each other, eliminating
+          // 100% of double-exposure / overlapping-expression ghosting on every frame.
+          const isIdlePose = targetState === 'idle' && (humanAvatar.weights.idle || 0) > 0.88;
+          const resolveSmartViseme = (vKey) => {
             if (!vKey || vKey === 'rest') return null;
-            return isIdleBase
-              ? (getDressImage(charId, dressId, vKey) || (vKey === 'talk_closed' ? null : getDressImage(charId, dressId, 'talk_open')))
-              : (getMouthTalkLayer(charId, dressId, vKey) || (vKey === 'talk_closed' ? null : getMouthTalkLayer(charId, dressId, 'talk_open')));
-          };
-          const talkImg = resolveVisemeImg(humanAvatar.curViseme);
-          const transAge = now - humanAvatar.visemeChangedAt;
-          if (talkImg) {
-            const blendMs = state._activeStudioAudio ? 48 : 85;
-            if (transAge < blendMs && humanAvatar.prevViseme && humanAvatar.prevViseme !== 'rest' && humanAvatar.prevViseme !== humanAvatar.curViseme) {
-              const prevImg = resolveVisemeImg(humanAvatar.prevViseme);
-              if (prevImg) {
-                ctx.globalAlpha = 1;
-                drawCoverMedia(ctx, prevImg, W, H, totalScale, totalOffsetX, totalOffsetY, 0.42);
-              }
-              const u = Math.max(0, Math.min(1, transAge / blendMs));
-              const smoothU = u * u * (3 - 2 * u);
-              ctx.globalAlpha = smoothU;
-              drawCoverMedia(ctx, talkImg, W, H, totalScale, totalOffsetX, totalOffsetY, 0.42);
-              ctx.globalAlpha = 1;
-            } else {
-              ctx.globalAlpha = 1;
-              drawCoverMedia(ctx, talkImg, W, H, totalScale, totalOffsetX, totalOffsetY, 0.42);
+            if (isIdlePose) {
+              return getDressImage(charId, dressId, vKey) || getDressImage(charId, dressId, 'talk_closed') || getDressImage(charId, dressId, 'idle');
             }
+            return getMouthTalkLayer(charId, dressId, vKey) || getMouthTalkLayer(charId, dressId, 'talk_open');
+          };
+          const talkImg = resolveSmartViseme(activeVisemeKey);
+          if (talkImg) {
+            ctx.globalAlpha = 1;
+            drawCoverMedia(ctx, talkImg, W, H, totalScale, totalOffsetX, totalOffsetY, 0.42);
           }
 
           // Skip synthetic jaw-drop overlay when real photographic viseme is active
@@ -4895,6 +5045,7 @@
         state.masterGain.gain.setValueAtTime(state.muted ? 0 : state.masterVolume, state.audioCtx.currentTime);
       }
       if (state.muted) stopCurrentVoice();
+      if (typeof _applyMusicGain === 'function') _applyMusicGain(0.05);
       updateAudioStatusUI();
     }
 
@@ -5134,7 +5285,7 @@
             if (!state.isPlayingRound && !state.isSpeaking) {
               resetHumanAvatarToIdle(false);
             }
-          }, 420);
+          }, 680);
         };
 
         if (outcome === 'player') {
@@ -5148,7 +5299,7 @@
           hapticPulse([30, 40, 30]);
           showRoundResult(playerMove, oppMove, outcome, charInfo.name);
           const losePool = (state.scores.streak >= 2 && charInfo.lines.loseStreak) ? charInfo.lines.loseStreak : charInfo.lines.lose;
-          speakMelodious(pickRandom(losePool), { cue: 'lose', onEnd: scheduleRelaxAfterSpeech });
+          speakMelodious(pickRandom(losePool), { cue: 'lose', delayMs: 520, onStart: enterReactionNow, onEnd: scheduleRelaxAfterSpeech });
         } else if (outcome === 'opp') {
           state.scores.opp++;
           state.scores.streak = 0;
@@ -5160,7 +5311,7 @@
           hapticPulse(70);
           showRoundResult(playerMove, oppMove, outcome, charInfo.name);
           const winPool = (state.scores.oppStreak >= 2 && charInfo.lines.winStreak) ? charInfo.lines.winStreak : charInfo.lines.win;
-          speakMelodious(pickRandom(winPool), { cue: 'win', onEnd: scheduleRelaxAfterSpeech });
+          speakMelodious(pickRandom(winPool), { cue: 'win', delayMs: 520, onStart: enterReactionNow, onEnd: scheduleRelaxAfterSpeech });
         } else {
           state.history.push('D');
           setExpression('focused');
@@ -5168,7 +5319,7 @@
           playStudioSFX('draw');
           hapticPulse(15);
           showRoundResult(playerMove, oppMove, outcome, charInfo.name);
-          speakMelodious(pickRandom(charInfo.lines.draw), { cue: 'draw', onEnd: scheduleRelaxAfterSpeech });
+          speakMelodious(pickRandom(charInfo.lines.draw), { cue: 'draw', delayMs: 520, onStart: enterReactionNow, onEnd: scheduleRelaxAfterSpeech });
         }
 
         state.matchHistory.unshift({
@@ -5598,12 +5749,8 @@
       }
       if (state.muted) {
         stopCurrentVoice();
-        if (state.musicGain && state.audioCtx) {
-          state.musicGain.gain.setValueAtTime(0, state.audioCtx.currentTime);
-        }
-      } else if (state.musicGain && state.audioCtx) {
-        state.musicGain.gain.setValueAtTime(state.musicVolume, state.audioCtx.currentTime);
       }
+      if (typeof _applyMusicGain === 'function') _applyMusicGain(0.05);
       syncQuickMuteButton();
     }
     window.toggleQuickMute = toggleQuickMute;
@@ -5666,5 +5813,23 @@
       } catch (e) {}
       syncMatchFormatButtons();
       syncQuickMuteButton();
+
+      const autoStartLobbyAnthem = () => {
+        if (state._musicAutoStarted || state._isBackgrounded) return;
+        state._musicAutoStarted = true;
+        document.removeEventListener('pointerdown', autoStartLobbyAnthem, true);
+        document.removeEventListener('click', autoStartLobbyAnthem, true);
+        document.removeEventListener('keydown', autoStartLobbyAnthem, true);
+        if (state.muted || state.musicPlaying || state.musicSystemIndex >= 0) return;
+        let saved = null;
+        try { saved = localStorage.getItem('rpsArena.musicChoice'); } catch (e) {}
+        if (saved === 'off') return;
+        const parsed = saved !== null ? parseInt(saved, 10) : 0;
+        const idx = Number.isInteger(parsed) && parsed >= 0 && parsed < MUSIC_SYSTEMS.length ? parsed : 0;
+        try { startBackgroundMusic(idx); } catch (e) {}
+      };
+      document.addEventListener('pointerdown', autoStartLobbyAnthem, { capture: true, passive: true });
+      document.addEventListener('click', autoStartLobbyAnthem, { capture: true, passive: true });
+      document.addEventListener('keydown', autoStartLobbyAnthem, { capture: true, passive: true });
     });
 

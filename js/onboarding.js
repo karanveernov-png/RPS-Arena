@@ -326,6 +326,8 @@
       btn.className = 'px-3 py-2 rounded-xl border text-left text-[11px] transition-all';
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.dataset.musicIndex, 10);
+        if (typeof state !== 'undefined') state._musicAutoStarted = true;
+        try { localStorage.setItem('rpsArena.musicChoice', idx === -1 ? 'off' : String(idx)); } catch (e) {}
         if (idx === -1) window.stopBackgroundMusic();
         else window.startBackgroundMusic(idx);
         paintMusicGrid();
@@ -368,6 +370,8 @@
   });
 
   // ---------------------------------------------------------------- Boot
+  window.addEventListener('rps:musicChanged', paintMusicGrid);
+
   document.addEventListener('DOMContentLoaded', () => {
     refreshContinueEnabled();
     renderMusicGrid();

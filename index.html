@@ -1214,7 +1214,7 @@
     #series-result-modal {
       position: fixed;
       inset: 0;
-      z-index: 60;
+      z-index: 155;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2358,9 +2358,1176 @@
       }
     }
 
+
+    /* ============================================================
+       AAA ESPORTS ILLUSTRATED BOOT LOADING SCREEN (#arena-boot-loader)
+       ============================================================ */
+    #arena-boot-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(36px + env(safe-area-inset-top, 0px)) 24px calc(38px + env(safe-area-inset-bottom, 0px));
+      background: #07060b;
+      overflow: hidden;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    #arena-boot-loader.boot-exit {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+    .boot-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      animation: bootKenBurns 3.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform;
+    }
+    .boot-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(7, 6, 11, 0.88) 0%, rgba(7, 6, 11, 0.28) 26%, rgba(7, 6, 11, 0.14) 55%, rgba(7, 6, 11, 0.84) 84%, rgba(7, 6, 11, 0.97) 100%);
+      pointer-events: none;
+    }
+    .boot-top-brand {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .boot-crown-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      border-radius: 9999px;
+      background: rgba(12, 10, 18, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      backdrop-filter: blur(8px);
+      margin-bottom: 10px;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.25);
+    }
+    .boot-crown-pill span {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #fde68a;
+    }
+    .boot-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.85rem, 6.2vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      line-height: 1.04;
+      background: linear-gradient(180deg, #fffbeb 0%, #fcd34d 48%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.85));
+    }
+    .boot-sub {
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: #ddd6fe;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+    .boot-bottom-panel {
+      position: relative;
+      z-index: 2;
+      width: min(320px, 88vw);
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: rgba(10, 8, 16, 0.76);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    .boot-bar-track {
+      position: relative;
+      height: 9px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      overflow: hidden;
+    }
+    #boot-progress-fill {
+      position: relative;
+      height: 100%;
+      width: 6%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #d97706 0%, #fbbf24 52%, #fef08a 100%);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.85);
+      transition: width 0.11s linear;
+    }
+    #boot-progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+      animation: bootShimmer 1.1s linear infinite;
+    }
+    .boot-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 9px;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(244, 244, 245, 0.86);
+    }
+    #boot-progress-pct {
+      color: #fde047;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-weight: 800;
+      font-size: 11px;
+    }
+    @keyframes bootKenBurns {
+      0% { transform: scale(1.08); }
+      100% { transform: scale(1.0); }
+    }
+    @keyframes bootShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(160%); }
+    }
+
+    /* ============================================================
+       NEXT-LEVEL CLICK ANIMATIONS (GOLD BURST / CYBER / GLASS)
+       ============================================================ */
+    #arena-fx-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .arena-star-flare {
+      position: fixed;
+      width: 18px;
+      height: 18px;
+      margin-left: -9px;
+      margin-top: -9px;
+      background: radial-gradient(circle, #ffffff 0%, #fde047 45%, transparent 72%);
+      border-radius: 9999px;
+      box-shadow: 0 0 18px #fbbf24, 0 0 32px rgba(167, 139, 250, 0.6);
+      animation: arenaCorePop 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+    .arena-star-flare.primary {
+      width: 26px;
+      height: 26px;
+      margin-left: -13px;
+      margin-top: -13px;
+    }
+    .arena-click-ring {
+      position: fixed;
+      width: 48px;
+      height: 48px;
+      margin-left: -24px;
+      margin-top: -24px;
+      border-radius: 9999px;
+      border: 2px solid rgba(251, 191, 36, 0.9);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.65), inset 0 0 10px rgba(167, 139, 250, 0.45);
+      animation: arenaRingBurst 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+    .arena-click-ring.primary {
+      width: 68px;
+      height: 68px;
+      margin-left: -34px;
+      margin-top: -34px;
+      border-width: 2.5px;
+      border-color: #fef08a;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.85), inset 0 0 14px rgba(167, 139, 250, 0.55);
+    }
+    .arena-click-ring-inner {
+      position: fixed;
+      width: 30px;
+      height: 30px;
+      margin-left: -15px;
+      margin-top: -15px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(196, 181, 253, 0.85);
+      animation: arenaRingInner 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+    .arena-click-streak {
+      position: fixed;
+      width: 14px;
+      height: 3px;
+      margin-left: -7px;
+      margin-top: -1.5px;
+      border-radius: 9999px;
+      animation: arenaStreakFly 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+    .arena-click-streak.gold {
+      background: linear-gradient(90deg, transparent, #fde047, #ffffff);
+      box-shadow: 0 0 8px #f59e0b;
+    }
+    .arena-click-streak.violet {
+      background: linear-gradient(90deg, transparent, #c4b5fd, #ffffff);
+      box-shadow: 0 0 8px #8b5cf6;
+    }
+    .arena-click-streak.cyan {
+      background: linear-gradient(90deg, transparent, #38bdf8, #ffffff);
+      box-shadow: 0 0 10px #06b6d4;
+    }
+    .arena-cyber-ring {
+      position: fixed;
+      width: 52px;
+      height: 52px;
+      margin-left: -26px;
+      margin-top: -26px;
+      border-radius: 12px;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.85), inset 0 0 10px rgba(168, 85, 247, 0.55);
+      animation: arenaCyberPop 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .arena-cyber-ring.primary {
+      width: 68px;
+      height: 68px;
+      margin-left: -34px;
+      margin-top: -34px;
+    }
+    .arena-cyber-scan {
+      position: fixed;
+      width: 64px;
+      height: 2px;
+      margin-left: -32px;
+      margin-top: -1px;
+      background: linear-gradient(90deg, transparent, #7dd3fc, #ffffff, #c084fc, transparent);
+      animation: arenaScanFlash 0.32s ease-out forwards;
+    }
+    .arena-glass-ripple {
+      position: fixed;
+      width: 54px;
+      height: 54px;
+      margin-left: -27px;
+      margin-top: -27px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(251, 191, 36, 0.12) 55%, transparent 72%);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      animation: arenaRingBurst 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .arena-glass-ripple.primary {
+      width: 72px;
+      height: 72px;
+      margin-left: -36px;
+      margin-top: -36px;
+    }
+    @keyframes arenaCorePop {
+      0% { transform: scale(0.35); opacity: 1; }
+      55% { transform: scale(1.25); opacity: 0.9; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+    @keyframes arenaRingBurst {
+      0% { transform: scale(0.18); opacity: 0.98; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    @keyframes arenaRingInner {
+      0% { transform: scale(0.15); opacity: 0.95; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    @keyframes arenaStreakFly {
+      0% { transform: translate(0, 0) rotate(var(--rot)) scaleX(0.4); opacity: 1; }
+      45% { opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scaleX(1.25); opacity: 0; }
+    }
+    @keyframes arenaCyberPop {
+      0% { transform: rotate(45deg) scale(0.25); opacity: 1; }
+      100% { transform: rotate(90deg) scale(1.55); opacity: 0; }
+    }
+    @keyframes arenaScanFlash {
+      0% { transform: scaleX(0.2); opacity: 1; }
+      100% { transform: scaleX(1.65); opacity: 0; }
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* Visualizer Theme Palettes */
+    [data-vis-theme="gold"] .eq-bar {
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 65%, #b45309 100%) !important;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+    }
+    [data-vis-theme="violet"] .eq-bar {
+      background: linear-gradient(180deg, #f5d0fe 0%, #a855f7 60%, #6d28d9 100%) !important;
+      box-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
+    }
+    [data-vis-theme="cyan"] .eq-bar {
+      background: linear-gradient(180deg, #e0f2fe 0%, #38bdf8 60%, #0284c7 100%) !important;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+    }
+
+
+    /* ============================================================
+       INTERACTIVE HANDS-ON TUTORIAL (LUDO-KING-INSPIRED)
+       ============================================================ */
+    #interactive-tutorial-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      background:
+        radial-gradient(circle at 50% 25%, rgba(245, 158, 11, 0.16) 0%, rgba(124, 58, 237, 0.14) 38%, rgba(7, 6, 12, 0.96) 78%),
+        #07060c;
+      backdrop-filter: blur(10px);
+    }
+    #interactive-tutorial-modal.hidden {
+      display: none;
+    }
+    .itut-top-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .itut-skip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 15px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #1d2846 0%, #10172b 100%);
+      border: 2px solid #fbbf24;
+      color: #fef08a;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.32);
+    }
+    .itut-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .itut-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: all 0.25s ease;
+    }
+    .itut-dot.done {
+      background: #34d399;
+    }
+    .itut-dot.active {
+      width: 22px;
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
+    }
+    .itut-board {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 26px;
+      padding: 18px 16px;
+      background: linear-gradient(180deg, rgba(24, 20, 38, 0.92) 0%, rgba(13, 11, 22, 0.96) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.32);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .itut-score-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .itut-opp-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 0 4px;
+    }
+    .itut-opp-bubble {
+      width: 74px;
+      height: 74px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      background: radial-gradient(circle at 35% 30%, rgba(167, 139, 250, 0.32), rgba(20, 16, 36, 0.95));
+      border: 2px solid rgba(196, 181, 253, 0.55);
+      box-shadow: 0 0 28px rgba(139, 92, 246, 0.35);
+    }
+    #itut-clash-banner {
+      text-align: center;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      transition: all 0.25s ease;
+    }
+    #itut-clash-banner.is-win {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.26), rgba(251, 191, 36, 0.26));
+      border-color: #34d399;
+      color: #ecfdf5;
+      transform: scale(1.03);
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.35);
+    }
+    .itut-moves-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 6px;
+    }
+    .itut-move-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 13px 6px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      color: #f4f4f5;
+      transition: all 0.24s ease;
+    }
+    .itut-move-btn.is-dimmed {
+      opacity: 0.26;
+      filter: grayscale(0.7);
+    }
+    .itut-move-btn.is-target {
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.25), rgba(245, 158, 11, 0.1));
+      border-color: #fde047;
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.55);
+      transform: translateY(-3px) scale(1.04);
+      cursor: pointer;
+    }
+    .itut-hand-pointer {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+      animation: itutHandBounce 0.75s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes itutHandBounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -8px); }
+    }
+    #itut-mode-pills {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 10px;
+      color: #a1a1aa;
+      transition: all 0.25s ease;
+    }
+    #itut-mode-pills.is-spotlight {
+      border-color: #fde047;
+      background: rgba(251, 191, 36, 0.14);
+      color: #fef08a;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.35);
+    }
+    .itut-guide-card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 22px;
+      padding: 16px 16px 14px;
+      background: linear-gradient(180deg, #161d38 0%, #0d1226 100%);
+      border: 2.5px solid #fbbf24;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78), 0 0 24px rgba(251, 191, 36, 0.22);
+    }
+    .itut-mascot-row {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .itut-mascot-avatar {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 16px;
+      border: 2px solid #fde047;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.4);
+    }
+    .itut-mascot-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+    }
+    .itut-next-cta {
+      margin-top: 12px;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 22px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 65%, #d97706 100%);
+      color: #181004;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+    }
+
+    /* ============================================================
+       PROFILE & AVATAR STUDIO (LUDO-KING-INSPIRED)
+       ============================================================ */
+    .profile-country-select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(24, 24, 34, 0.92);
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      color: #f4f4f5;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+    .profile-country-select:focus {
+      border-color: #fbbf24;
+    }
+    .profile-hero-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .profile-avatar-frame {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 18px;
+      border: 2.5px solid #fbbf24;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #12101c;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+    }
+    .profile-avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .profile-flag-badge {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: rgba(10, 8, 18, 0.88);
+      border: 1.5px solid #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .profile-name-dashed {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      color: #111827;
+      border: 2px dashed #b45309;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+    .profile-name-dashed:focus {
+      border-style: solid;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+    .avatar-cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .avatar-cat-pill {
+      padding: 7px 6px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #d4d4d8;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .avatar-cat-pill.is-active {
+      border-color: #fde047;
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.28), rgba(168, 85, 247, 0.22));
+      color: #fef08a;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.28);
+    }
+    .avatar-picker-box {
+      margin-top: 10px;
+      border-radius: 20px;
+      border: 2px solid #fbbf24;
+      background: linear-gradient(180deg, rgba(16, 26, 62, 0.85) 0%, rgba(11, 14, 34, 0.92) 100%);
+      padding: 10px;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+    }
+    .avatar-picker-heading {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #fde047;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+    #profile-avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      max-height: 215px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .avatar-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      background: #141224;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .avatar-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .avatar-tile.is-selected {
+      border: 2.5px solid #ef4444;
+      box-shadow: 0 0 0 2px #fde047, 0 0 16px rgba(251, 191, 36, 0.55);
+      transform: scale(0.97);
+    }
+    .avatar-check {
+      position: absolute;
+      right: 3px;
+      top: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #f59e0b;
+      color: #181004;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar-upload-tile {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      border-color: rgba(254, 202, 202, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+    }
+    .avatar-plus-icon {
+      font-size: 32px;
+      line-height: 1;
+      font-weight: 900;
+      color: #4ade80;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+    .avatar-upload-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fef2f2;
+    }
+
+
+
+
+    /* ============================================================
+       RPS ARENA STADIUM HOME HUB (#arena-home-hub)
+       Matches RPS Arena dark midnight, gold & violet stadium style
+       ============================================================ */
+    #arena-home-hub {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      background: #07060b;
+      color: #f4f4f5;
+    }
+    #arena-home-hub.hidden {
+      display: none;
+    }
+    .hub-bg-art {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      opacity: 0.28;
+      filter: blur(2px) saturate(1.15);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hub-bg-vignette {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(245, 158, 11, 0.18) 0%, rgba(139, 92, 246, 0.14) 38%, rgba(7, 6, 11, 0.94) 80%),
+        linear-gradient(180deg, rgba(7, 6, 11, 0.85) 0%, rgba(7, 6, 11, 0.55) 45%, rgba(7, 6, 11, 0.95) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .hub-topbar, .hub-body, .hub-bottom-nav {
+      position: relative;
+      z-index: 2;
+    }
+    .hub-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 10px;
+      background: rgba(11, 9, 18, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1.5px solid rgba(251, 191, 36, 0.42);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    }
+    .hub-profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(251, 191, 36, 0.5);
+      text-align: left;
+      min-width: 0;
+      flex: 1;
+      max-width: 192px;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.14);
+    }
+    .hub-avatar-wrap {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 2px solid #fbbf24;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .hub-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hub-flag-chip {
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      font-size: 11px;
+      line-height: 1;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+    }
+    .hub-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .hub-stat-pill { cursor: pointer; }
+    .hub-stat-pill:active { transform: scale(0.94); }
+    .hub-stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 9999px;
+      background: rgba(15, 12, 24, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .hub-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+    }
+    .hub-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 16px 16px 14px;
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .hub-hero-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .hub-brand-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.95rem, 7vw, 2.55rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      line-height: 1.02;
+      background: linear-gradient(180deg, #fffbeb 0%, #fcd34d 48%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(245, 158, 11, 0.38));
+    }
+    .hub-opp-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .hub-opp-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 11px;
+      border-radius: 16px;
+      background: rgba(16, 13, 26, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+    .hub-opp-pill img {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      object-fit: cover;
+      object-position: top;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+    .hub-opp-pill.is-active {
+      border-color: #fbbf24;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(139, 92, 246, 0.18));
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.28);
+    }
+    .hub-modes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+    .hub-mode-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      border-radius: 22px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .hub-mode-card:active {
+      transform: scale(0.96);
+    }
+    .hub-mode-card.camera-mode {
+      border: 2px solid rgba(167, 139, 250, 0.78);
+      background: linear-gradient(180deg, rgba(76, 29, 149, 0.52) 0%, rgba(15, 11, 28, 0.92) 100%);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(139, 92, 246, 0.26);
+    }
+    .hub-mode-card.classic-mode {
+      border: 2px solid rgba(251, 191, 36, 0.82);
+      background: linear-gradient(180deg, rgba(146, 64, 14, 0.44) 0%, rgba(17, 12, 24, 0.92) 100%);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(245, 158, 11, 0.24);
+    }
+    .hub-mode-art {
+      padding: 18px 10px 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .hub-mode-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 29px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.08);
+    }
+    .hub-mode-banner {
+      width: 100%;
+      padding: 10px 8px;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #181004;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    }
+    .hub-mode-card.camera-mode .hub-mode-banner {
+      background: linear-gradient(180deg, #ddd6fe 0%, #a855f7 100%);
+      color: #160626;
+    }
+    .hub-fmt-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .hub-fmt-btn {
+      padding: 9px 6px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(16, 13, 26, 0.78);
+      color: #d4d4d8;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .hub-fmt-btn.is-active {
+      border-color: #fbbf24;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fef08a;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+    }
+    .hub-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 6px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: rgba(11, 9, 18, 0.92);
+      backdrop-filter: blur(14px);
+      border-top: 1.5px solid rgba(251, 191, 36, 0.42);
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.65);
+    }
+    .hub-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 2px;
+      border-radius: 14px;
+      color: #a1a1aa;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .hub-nav-item .hub-nav-ico {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+    .hub-nav-item.is-active {
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.28) 0%, rgba(217, 119, 6, 0.18) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fef08a;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.28);
+    }
+
+  
+    /* ============================================================
+       ANIMATED CLASSIC RPS HAND GESTURE BUTTONS & TOP-RIGHT CLOSE (✕)
+       ============================================================ */
+    .rps-hand-gesture {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      line-height: 1;
+      transform-origin: 50% 72%;
+      will-change: transform;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+    }
+    .rps-btn-rock .rps-hand-gesture {
+      animation: rpsRockIdle 2.1s ease-in-out infinite;
+    }
+    .rps-btn-paper .rps-hand-gesture {
+      animation: rpsPaperIdle 2.4s ease-in-out infinite;
+    }
+    .rps-btn-scissors .rps-hand-gesture {
+      animation: rpsScissorsIdle 2.2s ease-in-out infinite;
+    }
+    @keyframes rpsRockIdle {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      50% { transform: translateY(-3px) scale(1.07) rotate(-6deg); }
+    }
+    @keyframes rpsPaperIdle {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-3px) rotate(6deg); }
+    }
+    @keyframes rpsScissorsIdle {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      40% { transform: translateY(-3px) rotate(-10deg) scale(1.06); }
+      65% { transform: translateY(-2px) rotate(8deg) scale(1.06); }
+    }
+
+    .rps-btn.is-throwing {
+      transform: scale(0.94);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.75), 0 10px 26px rgba(245, 158, 11, 0.35) !important;
+    }
+    .rps-btn-rock.is-throwing .rps-hand-gesture {
+      animation: rpsRockThrow 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .rps-btn-paper.is-throwing .rps-hand-gesture {
+      animation: rpsPaperThrow 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .rps-btn-scissors.is-throwing .rps-hand-gesture {
+      animation: rpsScissorsThrow 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes rpsRockThrow {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.36) translateY(-8px) rotate(-14deg); }
+      70% { transform: scale(0.94) translateY(2px) rotate(6deg); }
+      100% { transform: scale(1) translateY(0) rotate(0deg); }
+    }
+    @keyframes rpsPaperThrow {
+      0% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.34) translateY(-8px) rotate(16deg); }
+      70% { transform: scale(1.06) translateY(-2px) rotate(-8deg); }
+      100% { transform: scale(1) translateY(0) rotate(0deg); }
+    }
+    @keyframes rpsScissorsThrow {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.34) translateY(-8px) rotate(-18deg); }
+      60% { transform: scale(1.22) translateY(-4px) rotate(16deg); }
+      100% { transform: scale(1) translateY(0) rotate(0deg); }
+    }
+
+    /* Prominent, unmistakable top-right ✕ close button for Settings & Profile */
+    .modal-close-x {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .modal-close-x:hover, .modal-close-x:focus-visible {
+      background: rgba(244, 63, 94, 0.28);
+      border-color: rgba(251, 113, 133, 0.85);
+      outline: none;
+    }
+    .modal-close-x:active {
+      transform: scale(0.9);
+    }
+
   </style>
 </head>
 <body class="min-h-screen bg-[#08070b] text-zinc-100 antialiased selection:bg-amber-400/30 selection:text-amber-100">
+  <!-- ============================================================
+       AAA ESPORTS ILLUSTRATED BOOT LOADING SCREEN
+       ============================================================ -->
+  <div id="arena-boot-loader" role="status" aria-label="Loading RPS Arena">
+    <img src="assets/splash/loading-hero.jpg" alt="Maya and Kai entering RPS Arena Stadium" class="boot-bg-img" fetchpriority="high" />
+    <div class="boot-vignette" aria-hidden="true"></div>
+
+    <div class="boot-top-brand">
+      <div class="boot-crown-pill">
+        <svg width="16" height="12" viewBox="0 0 64 44" fill="none" aria-hidden="true">
+          <path d="M6 36L10 12L24 22L32 6L40 22L54 12L58 36H6Z" fill="#fbbf24" stroke="#fef08a" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="8" y="38" width="48" height="4" rx="2" fill="#f59e0b"/>
+        </svg>
+        <span>Championship Stage</span>
+      </div>
+      <div class="boot-title">RPS ARENA</div>
+      <div class="boot-sub">LIVE AI EDITION</div>
+    </div>
+
+    <div class="boot-bottom-panel">
+      <div class="boot-bar-track">
+        <div id="boot-progress-fill"></div>
+      </div>
+      <div class="boot-bar-meta">
+        <span id="boot-status-text">ENTERING ARENA TUNNEL...</span>
+        <span id="boot-progress-pct">6%</span>
+      </div>
+    </div>
+  </div>
+  <script src="js/ui-fx.js"></script>
+
 
   <!-- ============================================================
        AAA ESPORTS FIRST STARTING PAGE (Original Maya & Kai Key Art)
@@ -2441,6 +3608,75 @@
       </button>
     </div>
   </section>
+
+
+  <!-- ============================================================
+       INTERACTIVE HANDS-ON TUTORIAL (LUDO-KING-INSPIRED)
+       ============================================================ -->
+  <div id="interactive-tutorial-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="itut-title">
+    <div class="itut-top-bar">
+      <div id="itut-dots" class="itut-dots"></div>
+      <button id="itut-skip-btn" type="button" class="itut-skip-pill">
+        <span>Skip Tutorial</span>
+        <span aria-hidden="true">▶</span>
+      </button>
+    </div>
+
+    <div class="itut-board">
+      <div class="itut-score-strip">
+        <span class="text-emerald-300">YOU: <strong id="itut-score-you">0</strong></span>
+        <span class="text-[10px] uppercase tracking-[0.2em] text-amber-300/80">Practice Arena</span>
+        <span class="text-violet-300">MAYA: <strong>0</strong></span>
+      </div>
+
+      <div class="itut-opp-stage">
+        <div id="itut-opp-emoji" class="itut-opp-bubble">👑</div>
+        <div id="itut-opp-label" class="text-xs font-semibold text-amber-100">Maya · Ready</div>
+      </div>
+
+      <div id="itut-clash-banner">✊ &gt; ✌️ &nbsp;·&nbsp; ✋ &gt; ✊ &nbsp;·&nbsp; ✌️ &gt; ✋</div>
+
+      <div class="itut-moves-row">
+        <button type="button" class="itut-move-btn" data-tut-move="rock">
+          <span class="itut-hand-pointer" aria-hidden="true">👇</span>
+          <span class="text-2xl">✊</span>
+          <span class="text-[11px] font-bold">Rock</span>
+        </button>
+        <button type="button" class="itut-move-btn" data-tut-move="paper">
+          <span class="itut-hand-pointer" aria-hidden="true">👇</span>
+          <span class="text-2xl">✋</span>
+          <span class="text-[11px] font-bold">Paper</span>
+        </button>
+        <button type="button" class="itut-move-btn" data-tut-move="scissors">
+          <span class="itut-hand-pointer" aria-hidden="true">👇</span>
+          <span class="text-2xl">✌️</span>
+          <span class="text-[11px] font-bold">Scissors</span>
+        </button>
+      </div>
+
+      <div id="itut-mode-pills">
+        <span>🎮 Tap Play</span>
+        <span>·</span>
+        <span>📷 Hand Tracking</span>
+        <span>·</span>
+        <span>⚡ Auto Mode</span>
+      </div>
+    </div>
+
+    <div class="itut-guide-card">
+      <div class="itut-mascot-row">
+        <div class="itut-mascot-avatar">
+          <img src="assets/avatar/maya/idle.jpg" alt="Arena Guide Maya" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <div id="itut-badge" class="text-[9px] font-bold uppercase tracking-[0.18em] text-amber-300">Step 1 of 5 · The Objective</div>
+          <h2 id="itut-title" class="font-serif text-base sm:text-lg font-bold text-white leading-snug mt-0.5">Outsmart the AI &amp; Claim Victory</h2>
+          <p id="itut-body" class="text-[11px] text-zinc-200/90 leading-relaxed mt-1"></p>
+        </div>
+      </div>
+      <button id="itut-next-btn" type="button" class="itut-next-cta">Next</button>
+    </div>
+  </div>
 
   <div id="welcome-tutorial" class="tutorial-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-describedby="tutorial-description" onclick="if (event.target === this) closeWelcomeTutorial()">
     <section class="tutorial-card">
@@ -2589,6 +3825,132 @@
   </div>
 
   <!-- Locks the RPS action bar + camera panel until onboarding is dismissed -->
+
+
+
+  <!-- ============================================================
+       RPS ARENA STADIUM HOME HUB (Appears right after entering name)
+       ============================================================ -->
+  <section id="arena-home-hub" class="hidden" aria-label="RPS Arena Home Hub">
+    <img src="assets/splash/loading-hero.jpg" alt="" class="hub-bg-art" aria-hidden="true" />
+    <div class="hub-bg-vignette" aria-hidden="true"></div>
+
+    <!-- Top Bar: Separate Profile Section + XP/Streak + Separate Sound & Settings Buttons -->
+    <header class="hub-topbar">
+      <button type="button" onclick="openPlayerProfile()" class="hub-profile-btn" aria-label="Open Profile & Avatar Studio">
+        <span class="hub-avatar-wrap">
+          <img id="hub-player-avatar" src="assets/avatars/av_01.jpg" alt="Player Avatar" />
+          <span id="hub-player-flag" class="hub-flag-chip" aria-hidden="true">🇮🇳</span>
+        </span>
+        <span class="min-w-0 flex-1">
+          <span id="hub-player-name" class="block text-xs font-extrabold text-amber-100 truncate leading-tight">Player</span>
+          <span id="hub-player-level" class="inline-block mt-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-300/35">LV 1</span>
+        </span>
+      </button>
+
+      <div class="hub-top-actions">
+        <button type="button" onclick="openPlayerProfile()" class="hub-stat-pill" aria-label="View Career XP" title="Career XP">
+          <span>💎</span>
+          <span id="hub-xp-val">0</span>
+        </button>
+        <button type="button" onclick="openPlayerProfile()" class="hub-stat-pill" aria-label="View Best Streak" title="Best Streak">
+          <span>🔥</span>
+          <span id="hub-streak-val">0</span>
+        </button>
+        <button type="button" onclick="openSoundStudio()" class="hub-icon-btn" aria-label="Open Sound & Visualization Studio" title="Sound & Visual Studio">🎛️</button>
+        <button type="button" onclick="toggleSettingsPanel()" class="hub-icon-btn" aria-label="Open Settings" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Main Center Stadium Hub -->
+    <div class="hub-body">
+      <div class="hub-hero-logo">
+        <svg width="44" height="30" viewBox="0 0 64 44" fill="none" aria-hidden="true" class="mb-1 drop-shadow">
+          <path d="M6 36L10 12L24 22L32 6L40 22L54 12L58 36H6Z" fill="#fbbf24" stroke="#fef08a" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="8" y="38" width="48" height="4" rx="2" fill="#f59e0b"/>
+        </svg>
+        <div class="hub-brand-title">RPS ARENA</div>
+        <p class="text-[10px] font-bold uppercase tracking-[0.28em] text-violet-200/85 mt-1">Live AI Championship Hub</p>
+      </div>
+
+      <!-- Select AI Opponent (Maya / Kai) -->
+      <div class="w-full space-y-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300/90 text-center">Select Opponent</div>
+        <div class="hub-opp-strip">
+          <button type="button" data-hub-opp="maya" class="hub-opp-pill is-active" aria-pressed="true">
+            <img src="assets/avatar/maya/idle.jpg" alt="Maya" />
+            <span class="min-w-0">
+              <span class="block text-sm font-serif font-bold text-white leading-tight">Maya</span>
+              <span class="block text-[9.5px] text-amber-200/80 truncate">Strategy Pro</span>
+            </span>
+          </button>
+          <button type="button" data-hub-opp="kai" class="hub-opp-pill" aria-pressed="false">
+            <img src="assets/avatar/kai/idle.jpg" alt="Kai" />
+            <span class="min-w-0">
+              <span class="block text-sm font-serif font-bold text-white leading-tight">Kai</span>
+              <span class="block text-[9.5px] text-violet-200/80 truncate">Arcade Rival</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TWO SEPARATE RPS SECTIONS: WITH CAMERA RPS vs CLASSIC NO-CAMERA RPS -->
+      <div class="hub-modes-grid">
+        <button id="hub-btn-camera-rps" type="button" class="hub-mode-card camera-mode">
+          <div class="hub-mode-art">
+            <div class="hub-mode-icon">📷</div>
+            <div class="text-xs font-extrabold text-violet-100 leading-tight">With Camera RPS</div>
+            <div class="text-[10px] text-violet-200/80 leading-snug">Play with your real hand using AI tracking</div>
+          </div>
+          <div class="hub-mode-banner">Camera Play ▶</div>
+        </button>
+
+        <button id="hub-btn-classic-rps" type="button" class="hub-mode-card classic-mode">
+          <div class="hub-mode-art">
+            <div class="hub-mode-icon">🎮</div>
+            <div class="text-xs font-extrabold text-amber-100 leading-tight">Classic RPS</div>
+            <div class="text-[10px] text-amber-200/80 leading-snug">No camera needed · Fast tap battles</div>
+          </div>
+          <div class="hub-mode-banner">Classic Play ▶</div>
+        </button>
+      </div>
+
+      <!-- Match Format Selector -->
+      <div class="w-full space-y-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300/80 text-center">Match Format</div>
+        <div class="hub-fmt-row">
+          <button type="button" data-hub-fmt="3" class="hub-fmt-btn is-active" aria-pressed="true">Best of 3</button>
+          <button type="button" data-hub-fmt="5" class="hub-fmt-btn" aria-pressed="false">Best of 5</button>
+          <button type="button" data-hub-fmt="0" class="hub-fmt-btn" aria-pressed="false">Endless</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Esports Dock -->
+    <nav class="hub-bottom-nav" aria-label="Home navigation">
+      <button type="button" data-hub-nav="home" class="hub-nav-item is-active" onclick="openHomeHub()">
+        <span class="hub-nav-ico">🏠</span>
+        <span>Home</span>
+      </button>
+      <button type="button" data-hub-nav="profile" class="hub-nav-item" onclick="openPlayerProfile()">
+        <span class="hub-nav-ico">👤</span>
+        <span>Profile</span>
+      </button>
+      <button type="button" data-hub-nav="sound" class="hub-nav-item" onclick="openSoundStudio()">
+        <span class="hub-nav-ico">🎛️</span>
+        <span>Sound</span>
+      </button>
+      <button type="button" data-hub-nav="guide" class="hub-nav-item" onclick="openWelcomeTutorial()">
+        <span class="hub-nav-ico">🎓</span>
+        <span>Guide</span>
+      </button>
+      <button type="button" data-hub-nav="settings" class="hub-nav-item" onclick="toggleSettingsPanel()">
+        <span class="hub-nav-ico">⚙️</span>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </section>
+
   <button id="start-match-btn" class="hidden fixed bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-rose-600 text-zinc-950 font-semibold text-sm shadow-2xl shadow-amber-950/50 flex items-center gap-2 active:scale-95 transition-all">
     <span>Start Match</span>
     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
@@ -2609,7 +3971,7 @@
       <header id="arena-header" class="relative z-20 flex items-center justify-between gap-2 px-3 sm:px-6 pt-3 pb-1.5">
         <div class="flex items-center gap-2 min-w-0">
           <!-- Back to setup (shown only during active match) -->
-          <button id="btn-back-to-setup" onclick="exitToSetup()" aria-label="Back to setup" class="hidden shrink-0 items-center justify-center p-1.5 rounded-full hover:bg-white/10 text-zinc-300 hover:text-amber-200 transition-colors">
+          <button id="btn-back-to-setup" onclick="exitToSetup()" aria-label="Back to setup" class="hidden inline-flex shrink-0 items-center justify-center p-1.5 rounded-full hover:bg-white/10 text-zinc-300 hover:text-amber-200 transition-colors">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
           </button>
 
@@ -2782,11 +4144,11 @@
               </div>
             </div>
 
-            <!-- Playable Rock-Paper-Scissors Action Bar -->
+            <!-- Playable Rock-Paper-Scissors Action Bar (Animated Hand Gestures) -->
             <div id="manual-rps-bar" class="hidden w-full glass-panel rounded-3xl p-2.5 sm:p-3 flex items-center justify-between gap-2.5 sm:gap-3">
-              <button id="play-rock" onclick="handleThrow('rock')" class="rps-btn rps-btn-rock flex-1 rounded-2xl py-3 px-3 flex flex-col sm:flex-row items-center justify-center gap-2 text-zinc-100">
-                <span class="move-icon w-9 h-9 rounded-xl border flex items-center justify-center">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V8a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v1"/><path d="M13 9V7a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v3"/><path d="M8 10V9a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a6 6 0 0 0 6 6h4a6 6 0 0 0 6-6v-3a2 2 0 0 0-2-2h-2"/></svg>
+              <button id="play-rock" type="button" onclick="animateGestureThrow(this, 'rock')" class="rps-btn rps-btn-rock flex-1 rounded-2xl py-3 px-3 flex flex-col sm:flex-row items-center justify-center gap-2 text-zinc-100">
+                <span class="move-icon w-11 h-11 rounded-xl border flex items-center justify-center">
+                  <span class="rps-hand-gesture" aria-hidden="true">✊</span>
                 </span>
                 <div class="text-center sm:text-left">
                   <div class="text-sm font-semibold leading-tight">Rock</div>
@@ -2794,9 +4156,9 @@
                 </div>
               </button>
 
-              <button id="play-paper" onclick="handleThrow('paper')" class="rps-btn rps-btn-paper flex-1 rounded-2xl py-3 px-3 flex flex-col sm:flex-row items-center justify-center gap-2 text-zinc-100">
-                <span class="move-icon w-9 h-9 rounded-xl border flex items-center justify-center">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V5a2 2 0 0 0-4 0v9"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.4L3.3 15.8a2 2 0 0 1 2.9-2.8L8 15"/></svg>
+              <button id="play-paper" type="button" onclick="animateGestureThrow(this, 'paper')" class="rps-btn rps-btn-paper flex-1 rounded-2xl py-3 px-3 flex flex-col sm:flex-row items-center justify-center gap-2 text-zinc-100">
+                <span class="move-icon w-11 h-11 rounded-xl border flex items-center justify-center">
+                  <span class="rps-hand-gesture" aria-hidden="true">✋</span>
                 </span>
                 <div class="text-center sm:text-left">
                   <div class="text-sm font-semibold leading-tight">Paper</div>
@@ -2804,9 +4166,9 @@
                 </div>
               </button>
 
-              <button id="play-scissors" onclick="handleThrow('scissors')" class="rps-btn rps-btn-scissors flex-1 rounded-2xl py-3 px-3 flex flex-col sm:flex-row items-center justify-center gap-2 text-zinc-100">
-                <span class="move-icon w-9 h-9 rounded-xl border flex items-center justify-center">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+              <button id="play-scissors" type="button" onclick="animateGestureThrow(this, 'scissors')" class="rps-btn rps-btn-scissors flex-1 rounded-2xl py-3 px-3 flex flex-col sm:flex-row items-center justify-center gap-2 text-zinc-100">
+                <span class="move-icon w-11 h-11 rounded-xl border flex items-center justify-center">
+                  <span class="rps-hand-gesture" aria-hidden="true">✌️</span>
                 </span>
                 <div class="text-center sm:text-left">
                   <div class="text-sm font-semibold leading-tight">Scissors</div>
@@ -2832,7 +4194,7 @@
 
     <aside id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-panel-title"
            class="settings-panel fixed top-0 right-0 z-50 bg-[#0d0a12] border-l border-amber-200/10 shadow-[-24px_0_70px_rgba(0,0,0,0.65)] flex flex-col translate-x-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-           style="height: 100vh; height: 100dvh; padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px);">
+           style="height: 100vh; height: 100dvh; padding-top: max(env(safe-area-inset-top, 0px), 10px); padding-right: env(safe-area-inset-right, 0px);">
 
       <!-- Official RPS Arena Sidebar Menu Header -->
       <div class="shrink-0 flex items-center justify-between px-5 py-4 border-b border-white/10">
@@ -2843,9 +4205,7 @@
             <span class="text-[10px] uppercase tracking-[0.18em] text-amber-300/75">Game Menu</span>
           </div>
         </div>
-        <button onclick="closeSettingsPanel()" aria-label="Close menu" class="p-2 -mr-2 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-zinc-100 transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+        <button id="settings-close-btn" type="button" onclick="closeSettingsPanel()" aria-label="Close Settings" class="modal-close-x">✕</button>
       </div>
 
       <div class="flex-1 overflow-y-auto p-5 space-y-5">
@@ -2865,6 +4225,7 @@
             <span class="sq-label">How to Play</span>
           </button>
           <button id="btn-open-profile" type="button" onclick="openPlayerProfile()" class="sidebar-quick-btn">
+            <span class="relative inline-flex shrink-0"><img id="sidebar-profile-avatar" src="assets/avatars/av_01.jpg" alt="" class="w-6 h-6 rounded-full object-cover border border-amber-300/60" /><span id="sidebar-profile-flag" class="absolute -bottom-1 -right-1 text-[10px] leading-none">🇮🇳</span></span>
             <span class="sq-icon">👤</span>
             <span class="sq-label">Profile &amp; Career</span>
           </button>
@@ -2945,36 +4306,19 @@
           </div>
         </div>
 
-        <!-- 3. Audio & Music -->
-        <div class="pt-4 border-t border-white/10 space-y-3.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300/90">Audio</h3>
-            <button id="mute-btn" onclick="toggleMute()" class="px-3 py-1 rounded-full text-[11px] font-medium border border-white/15 bg-white/5 hover:bg-white/10 text-zinc-200 flex items-center gap-1.5 transition-all">
-              <span id="mute-icon">🔊</span>
-              <span id="mute-label">Voice On</span>
-            </button>
-          </div>
-
-          <div>
-            <div class="flex justify-between text-[11px] mb-1.5">
-              <span class="text-zinc-400">Voice &amp; SFX Volume</span>
-              <span id="vol-val" class="text-amber-300 font-mono">85%</span>
-            </div>
-            <input id="vol-slider" type="range" min="0.15" max="1.00" step="0.05" value="0.85" oninput="updateVoiceParams()" class="studio-slider" />
-          </div>
-
-          <div class="space-y-2 pt-1">
-            <div class="text-[11px] text-zinc-400">Background Music</div>
-            <div class="grid grid-cols-1 gap-1.5" id="music-grid"><!-- populated by onboarding.js --></div>
-            <p id="music-status" class="min-h-4 text-[10px] text-zinc-500" aria-live="polite">Background music is off</p>
-            <div class="pt-1">
-              <div class="flex justify-between text-[11px] mb-1">
-                <span class="text-zinc-400">Music Volume</span>
-                <span id="music-vol-val" class="text-amber-300 font-mono">35%</span>
+        <!-- 3. Dedicated Sound & Visualization Studio Launcher -->
+        <div class="pt-4 border-t border-white/10 space-y-2.5">
+          <h3 class="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300/90">Sound &amp; Visualization</h3>
+          <button type="button" onclick="openSoundStudio()" class="w-full p-3.5 rounded-2xl border border-amber-300/35 bg-gradient-to-r from-amber-500/14 via-violet-500/10 to-transparent hover:border-amber-300/65 text-left transition-all flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-lg shrink-0">🎛️</span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-amber-100 truncate">Sound &amp; Visual Studio</div>
+                <div id="sidebar-sound-summary" class="text-[10px] text-zinc-400 truncate mt-0.5">Click Sound ON · FX ON · Visualizer ON</div>
               </div>
-              <input id="music-vol-slider" type="range" min="0" max="1" step="0.05" value="0.35" class="studio-slider" />
             </div>
-          </div>
+            <span class="text-amber-300 text-sm font-bold shrink-0">→</span>
+          </button>
         </div>
 
       </div>
@@ -2987,32 +4331,205 @@
     </aside>
   </div>
 
+  <!-- ============================================================
+       DEDICATED SOUND & VISUALIZATION STUDIO (Separate Section)
+       ============================================================ -->
+  <div id="sound-studio-modal" class="hidden fixed inset-0 flex items-center justify-center bg-black/80 backdrop-blur-md px-3.5 py-4" style="z-index: 140;" onclick="if (event.target === this) closeSoundStudio()">
+    <section class="glass-panel w-full max-w-lg max-h-[88dvh] flex flex-col rounded-3xl border border-amber-300/25 overflow-hidden shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="sound-studio-title">
+      <!-- Header -->
+      <div class="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10 bg-white/[0.02]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-300/40 flex items-center justify-center text-base shrink-0">🎛️</span>
+          <div class="min-w-0">
+            <p class="text-[9px] uppercase tracking-[0.22em] text-amber-300/80">All Audio &amp; Visual Controls</p>
+            <h2 id="sound-studio-title" class="font-serif text-lg sm:text-xl font-semibold text-amber-50 truncate">Sound &amp; Visualization</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="mute-btn" onclick="toggleMute()" class="px-3 py-1.5 rounded-full text-[11px] font-medium border border-white/15 bg-white/5 hover:bg-white/10 text-zinc-200 flex items-center gap-1.5 transition-all">
+            <span id="mute-icon">🔊</span>
+            <span id="mute-label">Sound On</span>
+          </button>
+          <button type="button" onclick="closeSoundStudio()" aria-label="Close Sound & Visualization Studio" class="modal-close-x">✕</button>
+        </div>
+      </div>
+
+      <!-- Scrollable Studio Body -->
+      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+
+        <!-- A. Live Audio Visualizer -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300/90">Live Visualizer</h3>
+            <button id="toggle-visualizer-btn" type="button" aria-pressed="true" class="px-3 py-1 rounded-full border border-amber-300/60 bg-amber-400/15 text-amber-100 text-[10px] font-semibold flex items-center gap-1.5 transition-all">
+              <span>Display</span>
+              <span data-toggle-badge class="font-bold">ON</span>
+            </button>
+          </div>
+          <div id="settings-visualizer-wrap" class="rounded-2xl border border-amber-300/20 bg-black/35 px-4 py-3.5 flex items-center justify-between gap-3 transition-opacity">
+            <div>
+              <div class="text-xs font-semibold text-zinc-100">Real-Time Spectrum</div>
+              <div class="text-[10px] text-zinc-400">Reacts to Voice, Music &amp; Clicks</div>
+            </div>
+            <div id="settings-audio-visualizer" data-vis-theme="gold" class="flex items-end gap-[3px] h-7 shrink-0" aria-hidden="true">
+              <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+              <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+              <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+              <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-vis-choice data-choice="gold" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-medium transition-all">✨ Gold</button>
+            <button type="button" data-vis-choice data-choice="violet" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-medium transition-all">💜 Violet</button>
+            <button type="button" data-vis-choice data-choice="cyan" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-medium transition-all">⚡ Cyan</button>
+          </div>
+        </div>
+
+        <!-- B. Click Sound & Tap Animation -->
+        <div class="pt-4 border-t border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300/90">Click Sound &amp; FX</h3>
+            <button id="test-click-fx-btn" type="button" class="px-3 py-1 rounded-full border border-amber-300/50 bg-amber-400/15 hover:bg-amber-400/25 text-amber-100 text-[10px] font-semibold transition-all">✨ Test FX</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="toggle-click-sound-btn" type="button" aria-pressed="true" class="px-3 py-2 rounded-xl border text-left transition-all flex items-center justify-between gap-1.5">
+              <span class="text-[11px] font-medium">Click Sound</span>
+              <span data-toggle-badge class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-black/30">ON</span>
+            </button>
+            <button id="toggle-click-anim-btn" type="button" aria-pressed="true" class="px-3 py-2 rounded-xl border text-left transition-all flex items-center justify-between gap-1.5">
+              <span class="text-[11px] font-medium">Click Animation</span>
+              <span data-toggle-badge class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-black/30">ON</span>
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] text-zinc-400">Click Sound Pack</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-click-pack data-choice="esports" class="px-3 py-2 rounded-xl border text-[11px] font-medium text-left transition-all">🎯 Esports Mech</button>
+              <button type="button" data-click-pack data-choice="cyber" class="px-3 py-2 rounded-xl border text-[11px] font-medium text-left transition-all">⚡ Cyber Laser</button>
+              <button type="button" data-click-pack data-choice="crystal" class="px-3 py-2 rounded-xl border text-[11px] font-medium text-left transition-all">💎 Crystal Glass</button>
+              <button type="button" data-click-pack data-choice="arcade" class="px-3 py-2 rounded-xl border text-[11px] font-medium text-left transition-all">🕹️ Arcade Pop</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] text-zinc-400">Click Animation Style</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-anim-style data-choice="burst" class="px-2.5 py-2 rounded-xl border text-[11px] font-medium transition-all">💥 Gold Burst</button>
+              <button type="button" data-anim-style data-choice="cyber" class="px-2.5 py-2 rounded-xl border text-[11px] font-medium transition-all">🔷 Cyber Ring</button>
+              <button type="button" data-anim-style data-choice="glass" class="px-2.5 py-2 rounded-xl border text-[11px] font-medium transition-all">🫧 Glass</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] mb-1.5">
+              <span class="text-zinc-400">Click Sound Volume</span>
+              <span id="sfx-vol-val" class="text-amber-300 font-mono">80%</span>
+            </div>
+            <input id="sfx-vol-slider" type="range" min="0" max="1" step="0.05" value="0.80" class="studio-slider" />
+          </div>
+        </div>
+
+        <!-- C. Opponent Voice -->
+        <div class="pt-4 border-t border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300/90">Opponent Voice</h3>
+            <button type="button" onclick="if (typeof playFeaturedVoice === 'function') playFeaturedVoice();" class="px-3 py-1 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white/[0.12] text-zinc-200 text-[10px] font-semibold transition-all">🗣️ Test Voice</button>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1.5">
+              <span class="text-zinc-400">Voice Volume</span>
+              <span id="vol-val" class="text-amber-300 font-mono">85%</span>
+            </div>
+            <input id="vol-slider" type="range" min="0.15" max="1.00" step="0.05" value="0.85" oninput="updateVoiceParams()" class="studio-slider" />
+          </div>
+        </div>
+
+        <!-- D. Background Music -->
+        <div class="pt-4 border-t border-white/10 space-y-2.5">
+          <h3 class="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300/90">Background Music</h3>
+          <div class="grid grid-cols-1 gap-1.5" id="music-grid"><!-- populated by onboarding.js --></div>
+          <p id="music-status" class="min-h-4 text-[10px] text-zinc-500" aria-live="polite">Background music is off</p>
+          <div class="pt-1">
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-zinc-400">Music Volume</span>
+              <span id="music-vol-val" class="text-amber-300 font-mono">35%</span>
+            </div>
+            <input id="music-vol-slider" type="range" min="0" max="1" step="0.05" value="0.35" class="studio-slider" />
+          </div>
+        </div>
+
+        <!-- E. Loading Screen Preview -->
+        <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-medium text-zinc-200">Arena Loading Screen</div>
+            <div class="text-[10px] text-zinc-400">Preview the stadium tunnel intro</div>
+          </div>
+          <button type="button" onclick="previewBootLoader()" class="px-3.5 py-2 rounded-xl border border-amber-300/40 bg-amber-400/12 hover:bg-amber-400/20 text-amber-100 text-[11px] font-semibold transition-all shrink-0">🎬 Preview</button>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="shrink-0 px-5 py-3 border-t border-white/10 bg-white/[0.02] flex justify-end">
+        <button type="button" onclick="closeSoundStudio()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-zinc-950 text-xs font-bold">Done</button>
+      </div>
+    </section>
+  </div>
+
   <!-- Trained Gesture-Recognition Model Info Modal -->
-  <div id="model-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
+  <div id="model-modal" class="hidden fixed inset-0 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4" style="z-index: 160;" onclick="if (event.target === this) this.classList.add('hidden')">
     <div class="glass-panel rounded-3xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto">
-      <h2 class="font-serif text-xl font-semibold text-amber-50 mb-3">How the gesture model works</h2>
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <h2 class="font-serif text-xl font-semibold text-amber-50">How the gesture model works</h2>
+        <button type="button" onclick="document.getElementById('model-modal').classList.add('hidden')" aria-label="Close model info" class="modal-close-x">✕</button>
+      </div>
       <div id="model-info-body" class="text-xs text-zinc-300 space-y-2">Loading…</div>
       <button onclick="document.getElementById('model-modal').classList.add('hidden')" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-zinc-950 font-semibold text-sm">Close</button>
     </div>
   </div>
 
-  <div id="player-profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm px-4 py-4" style="z-index: 60;" onclick="if (event.target === this) closePlayerProfile()">
-    <section class="glass-panel w-full max-w-lg max-h-[80vh] overflow-y-auto rounded-3xl p-5 sm:p-6" style="max-height: 90dvh;" role="dialog" aria-modal="true" aria-labelledby="profile-title">
-      <div class="flex items-center justify-between gap-3 mb-4">
+  <div id="player-profile-modal" class="hidden fixed inset-0 flex items-center justify-center bg-black/75 backdrop-blur-sm px-4 py-4" style="z-index: 150;" onclick="if (event.target === this) closePlayerProfile()">
+    <section class="glass-panel w-full max-w-lg max-h-[86vh] overflow-y-auto rounded-3xl px-5 pb-5 sm:px-6 sm:pb-6" style="max-height: 90dvh;" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+      <div class="sticky top-0 z-20 -mx-5 sm:-mx-6 px-5 sm:px-6 pt-4 pb-3 mb-3 flex items-center justify-between gap-3 bg-[#100c18]/95 backdrop-blur-md border-b border-white/10">
         <div>
           <p class="text-[9px] uppercase tracking-[0.2em] text-amber-300/75">Your Arena identity</p>
           <h2 id="profile-title" class="font-serif text-xl font-semibold text-amber-50">Profile &amp; Career</h2>
         </div>
-        <button id="profile-close" type="button" onclick="closePlayerProfile()" aria-label="Close player profile" class="shrink-0 p-2 rounded-xl hover:bg-white/10 text-zinc-300">✕</button>
+        <button id="profile-close" type="button" onclick="closePlayerProfile()" aria-label="Close player profile" class="modal-close-x">✕</button>
       </div>
 
       <form id="profile-form" onsubmit="event.preventDefault(); savePlayerProfileName();">
-        <label for="profile-name-input" class="block text-xs font-medium text-zinc-300 mb-1.5">Player name</label>
-        <div class="flex gap-2">
-          <input id="profile-name-input" type="text" maxlength="24" required autocomplete="name" class="min-w-0 flex-1 bg-zinc-900/80 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-400/60" />
-          <button type="submit" class="shrink-0 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-zinc-950 text-xs font-bold">Save</button>
+        <p class="text-[10px] text-zinc-300/85 text-center mb-2">*Your country name &amp; flag appear on your Arena profile badge</p>
+        <select id="profile-country-select" aria-label="Select your country" class="profile-country-select"></select>
+
+        <div class="profile-hero-row">
+          <div class="profile-avatar-frame">
+            <img id="profile-avatar-preview" src="assets/avatars/av_01.jpg" alt="Selected profile avatar" />
+            <span id="profile-flag-badge" class="profile-flag-badge" aria-hidden="true">🇮🇳</span>
+          </div>
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <label for="profile-name-input" class="block text-[10px] uppercase tracking-[0.16em] text-amber-300/85 font-semibold">Player Name</label>
+            <input id="profile-name-input" type="text" maxlength="24" required autocomplete="name" class="profile-name-dashed" />
+          </div>
         </div>
-        <p id="profile-save-status" class="min-h-4 mt-1.5 text-[10px] text-zinc-400" aria-live="polite"></p>
+
+        <div class="avatar-cat-tabs" role="tablist" aria-label="Avatar category">
+          <button type="button" data-avatar-cat="all" class="avatar-cat-pill is-active">✨ All</button>
+          <button type="button" data-avatar-cat="male" class="avatar-cat-pill">⚔️ Guys</button>
+          <button type="button" data-avatar-cat="female" class="avatar-cat-pill">👑 Girls</button>
+          <button type="button" data-avatar-cat="emblem" class="avatar-cat-pill">⚡ Icons</button>
+        </div>
+
+        <div class="avatar-picker-box">
+          <div class="avatar-picker-heading">Select Profile Picture</div>
+          <input id="profile-photo-upload" type="file" accept="image/*" class="hidden" />
+          <div id="profile-avatar-grid"><!-- populated by tutorial-profile.js --></div>
+        </div>
+
+        <button type="submit" class="mt-3 w-full py-2.5 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 text-zinc-950 text-sm font-extrabold tracking-wide shadow-lg shadow-amber-500/25">Save &amp; Continue</button>
+        <p id="profile-save-status" class="min-h-4 mt-1.5 text-[10px] text-emerald-300 text-center" aria-live="polite"></p>
       </form>
 
       <div class="mt-3 rounded-2xl border border-amber-200/15 bg-amber-400/[0.04] p-3">
@@ -3080,11 +4597,11 @@
     </section>
   </div>
 
-  <div id="game-info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm px-4" onclick="if (event.target === this) closeGameInfo()">
-    <section class="glass-panel rounded-3xl p-5 sm:p-6 w-full max-w-lg" role="dialog" aria-modal="true" aria-labelledby="game-info-title">
+  <div id="game-info-modal" class="hidden fixed inset-0 flex items-center justify-center bg-black/75 backdrop-blur-sm px-4" style="z-index: 160;" onclick="if (event.target === this) closeGameInfo()">
+    <section class="glass-panel rounded-3xl p-5 sm:p-6 w-full max-w-lg max-h-[86dvh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="game-info-title">
       <div class="flex items-center justify-between gap-3 mb-4">
         <h2 id="game-info-title" class="font-serif text-xl font-semibold text-amber-50">Game Guide</h2>
-        <button id="game-info-close" onclick="closeGameInfo()" aria-label="Close game guide" class="shrink-0 p-2 rounded-xl hover:bg-white/10 text-zinc-300">✕</button>
+        <button id="game-info-close" type="button" onclick="closeGameInfo()" aria-label="Close game guide" class="modal-close-x">✕</button>
       </div>
 
       <div class="grid grid-cols-2 gap-2 mb-4" role="group" aria-label="Game guide sections">
@@ -3272,8 +4789,20 @@
     window.addEventListener('rps:progressUpdated', renderPlayerProfile);
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (!document.getElementById('player-profile-modal').classList.contains('hidden')) {
+        if (!document.getElementById('interactive-tutorial-modal')?.classList.contains('hidden') && typeof window.closeWelcomeTutorial === 'function') {
+          window.closeWelcomeTutorial();
+          return;
+        }
+        if (!document.getElementById('player-profile-modal')?.classList.contains('hidden')) {
           closePlayerProfile();
+          return;
+        }
+        if (!document.getElementById('sound-studio-modal')?.classList.contains('hidden') && typeof window.closeSoundStudio === 'function') {
+          window.closeSoundStudio();
+          return;
+        }
+        if (!document.getElementById('model-modal')?.classList.contains('hidden')) {
+          document.getElementById('model-modal').classList.add('hidden');
           return;
         }
         closeSettingsPanel();
@@ -3316,7 +4845,7 @@
   <script src="js/onboarding.js"></script>
 
   <!-- Production Keyboard Shortcuts & Offline Indicator -->
-  <div id="app-toast" role="status" aria-live="polite" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass-pill border border-amber-300/40 text-xs text-amber-100 shadow-2xl pointer-events-none"></div>
+  <div id="app-toast" role="status" aria-live="polite" style="z-index: 200;" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full glass-pill border border-amber-300/40 text-xs text-amber-100 shadow-2xl pointer-events-none"></div>
   <script>
     (function () {
       function applyTheme(mode) {
@@ -3369,7 +4898,10 @@
         const tag = (e.target && e.target.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
         const lock = document.getElementById('game-controls-lock');
-        const activeMatch = lock && !lock.classList.contains('pointer-events-none');
+        const hubOpen = !document.getElementById('arena-home-hub')?.classList.contains('hidden');
+        const anyModalOpen = ['player-profile-modal', 'sound-studio-modal', 'game-info-modal', 'model-modal', 'interactive-tutorial-modal', 'series-result-modal']
+          .some((id) => !document.getElementById(id)?.classList.contains('hidden'));
+        const activeMatch = !hubOpen && !anyModalOpen && lock && !lock.classList.contains('pointer-events-none');
         const key = (e.key || '').toLowerCase();
         if (key === 'm' && typeof window.toggleMute === 'function') {
           window.toggleMute();
@@ -3567,6 +5099,7 @@
     }
     window.enterArenaFromSplash = enterArenaFromSplash;
     function returnToSplash() {
+      document.getElementById('arena-home-hub')?.classList.add('hidden');
       document.getElementById('onboarding-overlay')?.classList.add('hidden');
       document.getElementById('onboard-step-2')?.classList.add('hidden');
       document.getElementById('onboard-step-1')?.classList.remove('hidden');
@@ -3582,4 +5115,6 @@
     if (window.location.hash === '#game-main') enterArenaFromSplash();
   </script>
 
+  <script src="js/tutorial-profile.js"></script>
+  <script src="js/home-hub.js"></script>
 </body></html>

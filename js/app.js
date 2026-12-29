@@ -90,7 +90,9 @@ class VisionEngine {
     try { localStorage.setItem('rpsArena.autoMode', this.autoPlayEnabled ? '1' : '0'); } catch (e) {}
     this._syncAutoButtons();
     if (this.autoPlayEnabled) {
-      if (autoStartCam && !this.cameraRunning && !this.cameraUnavailable) {
+      const hubVisible = !document.getElementById('arena-home-hub')?.classList.contains('hidden');
+      const controlsLocked = document.getElementById('game-controls-lock')?.classList.contains('pointer-events-none');
+      if (autoStartCam && !hubVisible && !controlsLocked && !this.cameraRunning && !this.cameraUnavailable) {
         this.startCamera();
       } else if (this.cameraRunning) {
         this._setAutoStatus('⚡ Auto Mode ON — show Rock, Paper, or Scissors to play!');
@@ -404,6 +406,8 @@ const opponent = new AdaptiveOpponent();
 
 /** Shared entry point for both manual buttons and the camera "Throw!" button. */
 function handleThrow(playerMove) {
+  if (typeof window.isArenaBusy === 'function' && window.isArenaBusy()) return;
+  if (typeof window.playRound !== 'function') return;
   if (!playerMove || playerMove === 'none') {
     if (window.showSubtitle) window.showSubtitle("I didn't catch a clear move — try again!", 2200);
     return;
@@ -465,7 +469,7 @@ window.handleCameraThrow = handleCameraThrow;
 window.enableCamera = () => vision.startCamera();
 window.disableCamera = () => vision.stopCamera();
 window.toggleAutoPlay = () => vision.toggleAutoPlay();
-window.setAutoPlay = (on) => vision.setAutoPlay(on, true);
+window.setAutoPlay = (on, autoStartCam = true) => vision.setAutoPlay(on, autoStartCam);
 window.openModelInfo = openModelInfo;
 window.__opponent = opponent; // exposed in case onboarding.js ever needs to reset difficulty state
 
