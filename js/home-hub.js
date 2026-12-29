@@ -369,6 +369,21 @@
     window.addEventListener('rps:progressUpdated', syncHomeHub);
 
     // Ensure Profile modal can be saved & updated cleanly from the hub
+    // Ensure top-right Back from Home Hub cleanly returns to Welcome Splash
+    const origReturnToSplash = window.returnToSplash;
+    window.returnToSplash = function () {
+      closeHomeHub();
+      if (typeof window.closeSettingsPanel === 'function') { try { window.closeSettingsPanel(); } catch (e) {} }
+      if (typeof window.closeSoundStudio === 'function') { try { window.closeSoundStudio(); } catch (e) {} }
+      if (typeof window.closePlayerProfile === 'function') { try { window.closePlayerProfile(false); } catch (e) {} }
+      if (typeof origReturnToSplash === 'function') {
+        origReturnToSplash();
+      } else {
+        byId('onboarding-overlay')?.classList.add('hidden');
+        byId('splash-landing')?.classList.remove('hidden', 'splash-exit');
+      }
+    };
+
     window.openHomeHub = openHomeHub;
     window.closeHomeHub = closeHomeHub;
     window.syncHomeHub = syncHomeHub;
