@@ -1,7 +1,7 @@
 // ============================================================================
 // RPS NEURAL ARENA -- app orchestrator
 //
-// This file owns two things the character engine (js/character-engine.js)
+// This file owns two things the character engine (js/character-engine-core.js, -render.js, -controls.js)
 // does not: the REAL camera gesture-recognition pipeline (MediaPipe Hand
 // Landmarker + a HYBRID classifier -- the trained neural net as primary,
 // falling back frame-by-frame to the hand-tuned MediaPipe geometry engine
@@ -10,7 +10,7 @@
 // leans into countering it.
 //
 // Both AIs ultimately feed one call: window.playRound(playerMove, aiMove),
-// which lives in js/character-engine.js and already handles the countdown,
+// which lives in js/character-engine-controls.js and already handles the countdown,
 // the photorealistic character's reaction, voice line, SFX and score HUD.
 // ============================================================================
 import { HybridGestureClassifier } from './hybridClassifier.js';

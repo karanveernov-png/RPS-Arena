@@ -1,6 +1,6 @@
 // RPS Hybrid Arena — Production Service Worker
 // Network-first for HTML/JS (so updates land immediately), cache-first for static media/models.
-const CACHE_NAME = 'rps-hybrid-arena-v6';
+const CACHE_NAME = 'rps-hybrid-arena-v7';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const PRECACHE_URLS = [
   './favicon.ico',
   './css/tailwind.min.css',
   './css/solo-pages.css',
+  './css/app.css',
   './assets/icons/logo.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -17,7 +18,9 @@ const PRECACHE_URLS = [
   './js/progression.js',
   './js/training.js',
   './js/career.js',
-  './js/character-engine.js',
+  './js/character-engine-core.js',
+  './js/character-engine-render.js',
+  './js/character-engine-controls.js',
   './js/app.js',
   './js/onboarding.js',
   './js/ui-fx.js',

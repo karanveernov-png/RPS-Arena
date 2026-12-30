@@ -2,8 +2,8 @@
 // Onboarding: collects the player's name & gender, lets them choose a male or
 // female AI opponent, boots the character engine, and wires up the new Voice
 // Settings (ElevenLabs/browser/melody) and Background Music panels that live
-// in js/character-engine.js. Runs last so every global it calls already
-// exists (character-engine.js and app.js are plain/module scripts loaded
+// in the character-engine-*.js files. Runs last so every global it calls already
+// exists (the character-engine-*.js files and app.js are plain/module scripts loaded
 // before this one).
 // ============================================================================
 (function () {
@@ -338,7 +338,7 @@
   function paintMusicGrid() {
     Array.from(musicGrid.children).forEach((btn) => {
       const idx = parseInt(btn.dataset.musicIndex, 10);
-      // `state` is declared with `const` at the top level of character-engine.js;
+      // `state` is declared with `const` at the top level of character-engine-core.js;
       // classic (non-module) <script> tags in the same document share that
       // top-level lexical scope, so it's readable here as a bare identifier.
       const activeIndex = typeof state !== 'undefined' ? state.musicSystemIndex : -2;
