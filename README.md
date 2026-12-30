@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="assets/icons/logo.png" alt="" width="72" height="72" style="vertical-align: middle;" />
+  <img src="assets/icons/logo.png" alt="" width="72" height="72" style="vertical-align: bottom;" />
   RPS&nbsp;ARENA
 </h1>
 
@@ -95,7 +95,7 @@ manual play does not need camera permission.
   </a>
 </p>
 
-**[Download RPS-Arena.apk](downloads/RPS-Arena.apk)** · 7 MB
+**[Download RPS-Arena.apk](downloads/RPS-Arena.apk)** · 11 MB
 
 This is a separately packaged Android build and may not update alongside the
 Cloudflare-hosted web app. Android may ask you to allow installs from your
