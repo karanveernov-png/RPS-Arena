@@ -1,8 +1,11 @@
 <p align="center">
-  <img src="assets/readme/arena-showcase.gif" alt="Animated RPS Arena showcase: Rock, Paper, and Scissors light up in sequence" width="100%" />
+  <img src="assets/readme/arena-banner.svg" alt="Animated RPS Arena banner: Rock, Paper, and Scissors glow and float" width="100%" />
 </p>
 
-<h1 align="center">RPS ARENA</h1>
+<h1 align="center">
+  <img src="assets/icons/logo.png" alt="" width="72" height="72" style="vertical-align: middle;" />
+  RPS&nbsp;ARENA
+</h1>
 
 <p align="center">
   <strong>Read the throw. Outsmart the rival. Own the round.</strong><br />
@@ -25,10 +28,17 @@
   <a href="#deploy-to-cloudflare-pages">☁ Deploy to Cloudflare</a>
 </p>
 
+## Showcase
+
+<p align="center">
+  <img src="assets/readme/arena-showcase.gif" alt="Animated RPS Arena showcase: Maya and Kai face off in the arena" width="100%" />
+</p>
+
 ---
 
 ## Contents
 
+- [Showcase](#showcase)
 - [The arena](#the-arena)
 - [Features](#features)
 - [Quick start](#quick-start)
@@ -208,6 +218,7 @@ terms; see [Credits](#credits) and the notices that accompany those materials.
 | [`js/`](js/) | Game engine, AI, gesture recognition, and progression |
 | [`model/`](model/) | Trained classifier weights and metrics |
 | [`assets/`](assets/) | Character art, icons, sounds, and showcase media |
+| [`assets/readme/`](assets/readme/) | Animated banner and showcase artwork for this README |
 | [`downloads/RPS-Arena.apk`](downloads/RPS-Arena.apk) | Android installation package |
 
 ## Credits
@@ -220,6 +231,10 @@ terms; see [Credits](#credits) and the notices that accompany those materials.
   directly from the browser.
 
 ---
+
+<p align="center">
+  <img src="assets/readme/arena-banner.svg" alt="RPS Arena divider" width="60%" />
+</p>
 
 <p align="center">
   <strong>Choose your move. Read the room. Make your mark.</strong><br />
