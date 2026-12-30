@@ -4804,7 +4804,7 @@
         const card = document.getElementById(`card-${id}`);
         if (card) {
           card.className = active
-            ? 'p-3.5 rounded-2xl border border-amber-300/65 bg-amber-400/12 text-left transition-all flex flex-col gap-1 shadow-lg shadow-amber-950/35'
+            ? 'p-3.5 rounded-2xl border border-amber-300/65 bg-amber-400/[0.12] text-left transition-all flex flex-col gap-1 shadow-lg shadow-amber-950/35'
             : 'p-3.5 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.05] text-left transition-all flex flex-col gap-1';
         }
       });

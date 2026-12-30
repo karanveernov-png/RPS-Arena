@@ -110,16 +110,16 @@
     } catch (e) {}
 
     try {
-      if (window.RPSProgress && typeof window.RPSProgress.getSummary === 'function') {
-        const s = window.RPSProgress.getSummary();
+      if (window.RPSProgress && typeof window.RPSProgress.getSnapshot === 'function') {
+        const s = window.RPSProgress.getSnapshot();
         xp = s.xp || 0;
         level = s.level || 1;
-        streak = s.bestStreak || 0;
+        streak = s.bestWinStreak || 0;
       } else {
-        const prog = JSON.parse(localStorage.getItem('rpsArena.progress') || '{}');
+        const prog = JSON.parse(localStorage.getItem('rpsArena.soloProgress.v1') || '{}');
         xp = prog.xp || 0;
         level = Math.max(1, Math.floor(xp / 250) + 1);
-        streak = prog.bestStreak || 0;
+        streak = prog.bestWinStreak || 0;
       }
     } catch (e) {}
 

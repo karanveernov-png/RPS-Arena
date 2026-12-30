@@ -871,28 +871,9 @@
       color: #9a5d10 !important;
     }
     html[data-theme="day"] .text-emerald-300,
-    html[data-theme="day"] .text-emerald-300/90,
-    html[data-theme="day"] .text-emerald-200 {
+    html[data-theme="day"] .text-emerald-300\/90 {
       color: #047857 !important;
     }
-    html[data-theme="day"] .text-violet-100,
-    html[data-theme="day"] .text-violet-200/80,
-    html[data-theme="day"] .text-violet-200/85,
-    html[data-theme="day"] .text-violet-300 {
-      color: #6d28d9 !important;
-    }
-    html[data-theme="day"] .text-amber-400 {
-      color: #b45309 !important;
-    }
-    html[data-theme="day"] .text-rose-200/75 {
-      color: #be123c !important;
-      opacity: 0.75 !important;
-    }
-    html[data-theme="day"] .text-sky-300,
-    html[data-theme="day"] .text-sky-400 {
-      color: #0369a1 !important;
-    }
-
     html[data-theme="day"] .rps-btn {
       background: linear-gradient(180deg, #ffffff 0%, #f5f0e6 100%) !important;
       border: 1px solid rgba(25, 21, 32, 0.14) !important;
@@ -951,6 +932,249 @@
     html[data-theme="day"] .result-draw { color: #9a5d10 !important; }
     html[data-theme="day"] input[type="range"].studio-slider {
       background: rgba(25, 21, 32, 0.16) !important;
+    }
+
+    /* ============================================================
+       DAY MODE EXTRAS (BUGFIX)
+       The rules above were written before the Home Hub, the
+       Profile & Career header, and the Guide/tutorial overlays
+       existed, so none of those ever got a day-mode treatment.
+       Their text used utility classes forced dark by the rules
+       above while their backgrounds stayed hardcoded dark,
+       producing invisible dark-on-dark text in Day Mode. This
+       block (a) themes those surfaces for day mode and (b) widens
+       the text-color overrides to opacity-suffixed utility
+       variants (e.g. text-zinc-300/80) that the exact-class rules
+       above never matched.
+       ============================================================ */
+    html[data-theme="day"] [class*="text-white"],
+    html[data-theme="day"] [class*="text-zinc-100"],
+    html[data-theme="day"] [class*="text-zinc-200"],
+    html[data-theme="day"] [class*="text-amber-50"] {
+      color: #191520 !important;
+    }
+    html[data-theme="day"] [class*="text-zinc-300"],
+    html[data-theme="day"] [class*="text-zinc-400"],
+    html[data-theme="day"] [class*="text-zinc-500"] {
+      color: #544c5e !important;
+    }
+    html[data-theme="day"] [class*="text-amber-100"],
+    html[data-theme="day"] [class*="text-amber-200"],
+    html[data-theme="day"] [class*="text-amber-300"] {
+      color: #9a5d10 !important;
+    }
+    html[data-theme="day"] [class*="text-emerald-300"] {
+      color: #047857 !important;
+    }
+    html[data-theme="day"] [class*="text-violet-100"],
+    html[data-theme="day"] [class*="text-violet-200"],
+    html[data-theme="day"] [class*="text-violet-300"] {
+      color: #6d28d9 !important;
+    }
+    html[data-theme="day"] [class*="border-white/10"],
+    html[data-theme="day"] [class*="border-white/15"],
+    html[data-theme="day"] [class*="border-white/["] {
+      border-color: rgba(25, 21, 32, 0.12) !important;
+    }
+    html[data-theme="day"] [class*="bg-white/"] {
+      background-color: rgba(25, 21, 32, 0.035) !important;
+    }
+    /* .modal-close-x hardcodes a white "X" on a white-tinted circle,
+       invisible against every panel this day theme lightens
+       (settings, sound studio, model info, profile, game guide). */
+    html[data-theme="day"] .modal-close-x {
+      background: rgba(25, 21, 32, 0.06);
+      border-color: rgba(180, 115, 18, 0.4);
+      color: #191520;
+      box-shadow: 0 4px 14px rgba(25, 21, 32, 0.1);
+    }
+    html[data-theme="day"] .modal-close-x:hover,
+    html[data-theme="day"] .modal-close-x:focus-visible {
+      background: rgba(225, 29, 72, 0.14);
+      border-color: rgba(190, 18, 60, 0.5);
+      color: #9f1239;
+    }
+
+    /* ---- Home Hub ---- */
+    html[data-theme="day"] #arena-home-hub {
+      background: #f3efe7;
+      color: #191520;
+    }
+    html[data-theme="day"] .hub-bg-art { opacity: 0.16; }
+    html[data-theme="day"] .hub-bg-vignette {
+      background:
+        radial-gradient(circle at 50% 18%, rgba(234, 179, 84, 0.22) 0%, rgba(167, 139, 250, 0.14) 38%, rgba(243, 239, 231, 0.92) 80%),
+        linear-gradient(180deg, rgba(243, 239, 231, 0.55) 0%, rgba(243, 239, 231, 0.32) 45%, rgba(243, 239, 231, 0.95) 100%);
+    }
+    html[data-theme="day"] .hub-topbar {
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom-color: rgba(180, 115, 18, 0.35);
+      box-shadow: 0 8px 28px rgba(25, 21, 32, 0.08);
+    }
+    html[data-theme="day"] .hub-profile-btn {
+      background: rgba(25, 21, 32, 0.045);
+      border-color: rgba(180, 115, 18, 0.4);
+      box-shadow: none;
+    }
+    html[data-theme="day"] .hub-stat-pill {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(180, 115, 18, 0.3);
+      color: #92631a;
+    }
+    html[data-theme="day"] .hub-icon-btn {
+      background: linear-gradient(180deg, rgba(217, 151, 38, 0.18) 0%, rgba(25, 21, 32, 0.03) 100%);
+      border-color: rgba(180, 115, 18, 0.38);
+      box-shadow: 0 4px 14px rgba(25, 21, 32, 0.08);
+    }
+    html[data-theme="day"] .hub-brand-title {
+      background: linear-gradient(180deg, #92631a 0%, #c9820f 48%, #7c4808 100%);
+      -webkit-background-clip: text;
+      filter: drop-shadow(0 2px 10px rgba(180, 115, 18, 0.22));
+    }
+    html[data-theme="day"] .hub-opp-pill {
+      background: rgba(255, 255, 255, 0.8);
+      border-color: rgba(25, 21, 32, 0.14);
+    }
+    html[data-theme="day"] .hub-opp-pill.is-active {
+      border-color: #c9820f;
+      background: linear-gradient(135deg, rgba(234, 179, 84, 0.22), rgba(167, 139, 250, 0.16));
+      box-shadow: 0 0 22px rgba(201, 130, 15, 0.22);
+    }
+    html[data-theme="day"] .hub-mode-card.camera-mode {
+      background: linear-gradient(180deg, rgba(221, 214, 254, 0.7) 0%, rgba(255, 255, 255, 0.92) 100%);
+      border-color: rgba(167, 139, 250, 0.6);
+    }
+    html[data-theme="day"] .hub-mode-card.classic-mode {
+      background: linear-gradient(180deg, rgba(253, 230, 138, 0.6) 0%, rgba(255, 255, 255, 0.92) 100%);
+      border-color: rgba(217, 151, 38, 0.65);
+    }
+    html[data-theme="day"] .hub-mode-icon {
+      background: rgba(25, 21, 32, 0.05);
+      border-color: rgba(25, 21, 32, 0.12);
+    }
+    html[data-theme="day"] .hub-fmt-btn {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(25, 21, 32, 0.14);
+      color: #544c5e;
+    }
+    html[data-theme="day"] .hub-fmt-btn.is-active {
+      border-color: #c9820f;
+      background: rgba(234, 179, 84, 0.24);
+      color: #7c4808;
+    }
+    html[data-theme="day"] .hub-bottom-nav {
+      background: rgba(255, 255, 255, 0.92);
+      border-top-color: rgba(180, 115, 18, 0.35);
+      box-shadow: 0 -10px 28px rgba(25, 21, 32, 0.08);
+    }
+    html[data-theme="day"] .hub-nav-item { color: #7a7484; }
+    html[data-theme="day"] .hub-nav-item.is-active {
+      background: linear-gradient(180deg, rgba(234, 179, 84, 0.32) 0%, rgba(201, 130, 15, 0.18) 100%);
+      border-color: rgba(201, 130, 15, 0.45);
+      color: #7c4808;
+    }
+
+    /* ---- Profile & Career modal: dark header bar ---- */
+    html[data-theme="day"] #player-profile-modal [class*="bg-[#100c18]"] {
+      background: rgba(255, 255, 255, 0.92) !important;
+      border-bottom-color: rgba(25, 21, 32, 0.1) !important;
+    }
+
+    /* ---- Guide: simple tutorial card ---- */
+    html[data-theme="day"] .tutorial-overlay {
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(234, 179, 84, 0.18), transparent 48%),
+        rgba(243, 239, 231, 0.92);
+    }
+    html[data-theme="day"] .tutorial-card {
+      background:
+        radial-gradient(ellipse at 100% 0, rgba(234, 179, 84, 0.12), transparent 42%),
+        linear-gradient(155deg, #ffffff, #f6f1e7 72%);
+      border-color: rgba(25, 21, 32, 0.12);
+      box-shadow: 0 28px 90px rgba(25, 21, 32, 0.18), 0 0 50px rgba(201, 130, 15, 0.1);
+    }
+    html[data-theme="day"] .tutorial-brand { color: #92631a; }
+    html[data-theme="day"] .tutorial-close {
+      background: rgba(25, 21, 32, 0.05);
+      border-color: rgba(25, 21, 32, 0.12);
+      color: #191520;
+    }
+    html[data-theme="day"] .tutorial-progress { background: rgba(25, 21, 32, 0.08); }
+    html[data-theme="day"] .tutorial-step-count { color: #92631a; }
+    html[data-theme="day"] .tutorial-title { color: #191520; }
+    html[data-theme="day"] .tutorial-description { color: #544c5e; }
+    html[data-theme="day"] .tutorial-points li {
+      background: rgba(25, 21, 32, 0.04);
+      border-color: rgba(25, 21, 32, 0.1);
+      color: #2d2738;
+    }
+    html[data-theme="day"] .tutorial-footer {
+      background: rgba(25, 21, 32, 0.03);
+      border-top-color: rgba(25, 21, 32, 0.08);
+    }
+
+    /* ---- Guide: interactive walkthrough ---- */
+    html[data-theme="day"] #interactive-tutorial-modal {
+      background:
+        radial-gradient(circle at 50% 25%, rgba(234, 179, 84, 0.18) 0%, rgba(167, 139, 250, 0.14) 38%, rgba(243, 239, 231, 0.97) 78%),
+        #f3efe7;
+    }
+    html[data-theme="day"] .itut-skip-pill {
+      background: linear-gradient(180deg, #ffffff 0%, #f5f0e6 100%);
+      color: #7c4808;
+      border-color: #c9820f;
+    }
+    html[data-theme="day"] .itut-dot { background: rgba(25, 21, 32, 0.18); }
+    html[data-theme="day"] .itut-board {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 244, 236, 0.98) 100%);
+      border-color: rgba(180, 115, 18, 0.35);
+      box-shadow: 0 24px 55px rgba(25, 21, 32, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    html[data-theme="day"] .itut-score-strip {
+      background: rgba(25, 21, 32, 0.04);
+      border-color: rgba(25, 21, 32, 0.1);
+      color: #191520;
+    }
+    html[data-theme="day"] .itut-opp-bubble {
+      background: radial-gradient(circle at 35% 30%, rgba(167, 139, 250, 0.3), rgba(255, 255, 255, 0.85));
+      border-color: rgba(124, 58, 237, 0.4);
+    }
+    html[data-theme="day"] #itut-clash-banner {
+      background: rgba(201, 130, 15, 0.1);
+      border-color: rgba(201, 130, 15, 0.3);
+      color: #7c4808;
+    }
+    html[data-theme="day"] #itut-clash-banner.is-win {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), rgba(234, 179, 84, 0.22));
+      color: #065f46;
+    }
+    html[data-theme="day"] .itut-move-btn {
+      background: rgba(25, 21, 32, 0.04);
+      border-color: rgba(25, 21, 32, 0.14);
+      color: #191520;
+    }
+    html[data-theme="day"] .itut-move-btn.is-target {
+      background: linear-gradient(180deg, rgba(234, 179, 84, 0.3), rgba(201, 130, 15, 0.12));
+      border-color: #c9820f;
+      box-shadow: 0 0 28px rgba(201, 130, 15, 0.35);
+    }
+    html[data-theme="day"] #itut-mode-pills {
+      background: rgba(25, 21, 32, 0.035);
+      border-color: rgba(25, 21, 32, 0.1);
+      color: #544c5e;
+    }
+    html[data-theme="day"] #itut-mode-pills.is-spotlight {
+      border-color: #c9820f;
+      background: rgba(234, 179, 84, 0.18);
+      color: #7c4808;
+    }
+    html[data-theme="day"] .itut-guide-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f6f1e7 100%);
+      border-color: #c9820f;
+      box-shadow: 0 18px 42px rgba(25, 21, 32, 0.16), 0 0 24px rgba(201, 130, 15, 0.18);
+    }
+    html[data-theme="day"] .itut-next-cta {
+      color: #181004;
     }
 
     /* ============================================================
@@ -1111,191 +1335,7 @@
     html[data-theme="day"] #game-controls-lock.opacity-40 {
       opacity: 0.72 !important;
     }
-
-    /* ============================================================
-       SOUND STUDIO MODAL DAY MODE STYLES
-       ============================================================ */
-    html[data-theme="day"] #sound-studio-modal {
-      background: rgba(255, 255, 255, 0.95) !important;
-    }
-    html[data-theme="day"] #sound-studio-modal .glass-panel {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 244, 236, 0.98) 100%) !important;
-      border: 1px solid rgba(25, 21, 32, 0.12) !important;
-      box-shadow: 0 14px 36px rgba(25, 21, 32, 0.09) !important;
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #sound-studio-modal #mute-btn {
-      background: rgba(25, 21, 32, 0.06) !important;
-      border-color: rgba(25, 21, 32, 0.16) !important;
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #sound-studio-modal #mute-btn:hover {
-      background: rgba(25, 21, 32, 0.12) !important;
-    }
-    html[data-theme="day"] #sound-studio-modal .text-amber-300 {
-      color: #9a5d10 !important;
-    }
-    html[data-theme="day"] #sound-studio-modal .text-zinc-400 {
-      color: #544c5e !important;
-    }
-    html[data-theme="day"] #sound-studio-modal .text-zinc-300 {
-      color: #544c5e !important;
-    }
-    html[data-theme="day"] #sound-studio-modal .text-zinc-200 {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #sound-studio-modal .text-amber-100 {
-      color: #9a5d10 !important;
-    }
-    html[data-theme="day"] #sound-studio-modal .text-emerald-300 {
-      color: #047857 !important;
-    }
-    html[data-theme="day"] #sound-studio-modal .text-amber-200 {
-      color: #9a5d10 !important;
-    }
-    html[data-theme="day"] #sound-studio-modal .text-white {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #sound-studio-modal .text-zinc-100 {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #sound-studio-modal .text-zinc-500 {
-      color: #544c5e !important;
-    }
-
-    /* ============================================================
-       INTERACTIVE TUTORIAL MODAL DAY MODE STYLES
-       ============================================================ */
-    html[data-theme="day"] #interactive-tutorial-modal {
-      background: rgba(255, 255, 255, 0.95) !important;
-    }
-    html[data-theme="day"] #interactive-tutorial-modal .itut-guide-card {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 244, 236, 0.98) 100%) !important;
-      border: 1px solid rgba(25, 21, 32, 0.12) !important;
-      box-shadow: 0 14px 36px rgba(25, 21, 32, 0.09) !important;
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #interactive-tutorial-modal .itut-badge {
-      color: #9a5d10 !important;
-    }
-    html[data-theme="day"] #interactive-tutorial-modal .itut-title {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #interactive-tutorial-modal .itut-body {
-      color: #544c5e !important;
-    }
-    html[data-theme="day"] #interactive-tutorial-modal .text-amber-300 {
-      color: #9a5d10 !important;
-    }
-    html[data-theme="day"] #interactive-tutorial-modal .text-zinc-200 {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #interactive-tutorial-modal .text-white {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #interactive-tutorial-modal .text-emerald-300 {
-      color: #047857 !important;
-    }
-    html[data-theme="day"] #interactive-tutorial-modal .text-rose-200 {
-      color: #be123c !important;
-    }
-    html[data-theme="day"] #interactive-tutorial-modal .text-sky-200 {
-      color: #0369a1 !important;
-    }
-
-    /* ============================================================
-       WELCOME TUTORIAL DAY MODE STYLES
-       ============================================================ */
-    html[data-theme="day"] #welcome-tutorial {
-      background: rgba(255, 255, 255, 0.95) !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-card {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 244, 236, 0.98) 100%) !important;
-      border: 1px solid rgba(25, 21, 32, 0.12) !important;
-      box-shadow: 0 14px 36px rgba(25, 21, 32, 0.09) !important;
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-header {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-brand {
-      color: #9a5d10 !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-close {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-progress {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-progress-fill {
-      background: linear-gradient(90deg, #f59e0b, #fb7185) !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-content {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-title {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-description {
-      color: #544c5e !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-points {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-points li {
-      color: #544c5e !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-skip {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-back {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #welcome-tutorial .tutorial-next {
-      color: #191520 !important;
-    }
-
-    /* ============================================================
-       PROFILE MODAL DAY MODE STYLES
-       ============================================================ */
-    html[data-theme="day"] #player-profile-modal {
-      background: rgba(255, 255, 255, 0.95) !important;
-    }
-    html[data-theme="day"] #player-profile-modal .glass-panel {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 244, 236, 0.98) 100%) !important;
-      border: 1px solid rgba(25, 21, 32, 0.12) !important;
-      box-shadow: 0 14px 36px rgba(25, 21, 32, 0.09) !important;
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #player-profile-modal .profile-scroll-body {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #player-profile-modal .profile-name-dashed {
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #player-profile-modal .profile-country-select {
-      color: #191520 !important;
-    }
-
-    /* ============================================================
-       SERIES RESULT MODAL DAY MODE STYLES
-       ============================================================ */
-    html[data-theme="day"] #series-result-modal {
-      background: rgba(255, 255, 255, 0.95) !important;
-    }
-    html[data-theme="day"] #series-result-modal .series-card {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.98), rgba(248, 244, 236, 0.98)) !important;
-      border: 1px solid rgba(245, 197, 107, 0.35) !important;
-      box-shadow: 0 28px 64px rgba(25, 21, 32, 0.09) !important;
-      color: #191520 !important;
-    }
-    html[data-theme="day"] #series-result-modal #series-result-title {
-      color: #18141f !important;
-    }
-    html[data-theme="day"] #series-result-modal #series-result-sub {
-      color: #544c5e !important;
-    }
-
+  
     /* ============================================================
        v1.4.0: CENTERED START MATCH CTA, AUTO LOCK BAR, SERIES MODAL,
                MATCH FORMAT TOGGLE & QUICK MUTE (EXPLICIT CSS)
@@ -4795,7 +4835,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
                     <span id="subtitle-speaker" class="text-[9px] uppercase tracking-[0.18em] text-amber-300 font-semibold">Maya</span>
-                    <span id="subtitle-mood-tag" class="text-[8px] px-1 py-0.2 rounded bg-amber-400/15 text-amber-200/90 font-mono">Browser Speech</span>
+                    <span id="subtitle-mood-tag" class="text-[8px] px-1 py-[0.2rem] rounded bg-amber-400/15 text-amber-200/90 font-mono">Browser Speech</span>
                   </div>
                   <p id="subtitle-text" class="text-[11px] text-zinc-100 leading-snug italic truncate">“Ready for a fair match! Tap Speak or pick your move.”</p>
                 </div>
@@ -5025,7 +5065,7 @@
         <!-- 3. Dedicated Sound & Visualization Studio Launcher -->
         <div class="pt-4 border-t border-white/10 space-y-2.5">
           <h3 class="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300/90">Sound &amp; Visualization</h3>
-          <button type="button" onclick="openSoundStudio()" class="w-full p-3.5 rounded-2xl border border-amber-300/35 bg-gradient-to-r from-amber-500/14 via-violet-500/10 to-transparent hover:border-amber-300/65 text-left transition-all flex items-center justify-between gap-3">
+          <button type="button" onclick="openSoundStudio()" class="w-full p-3.5 rounded-2xl border border-amber-300/35 bg-gradient-to-r from-amber-500/[0.14] via-violet-500/10 to-transparent hover:border-amber-300/65 text-left transition-all flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-lg shrink-0">🎛️</span>
               <div class="min-w-0">
@@ -5182,7 +5222,7 @@
             <div class="text-xs font-medium text-zinc-200">Arena Loading Screen</div>
             <div class="text-[10px] text-zinc-400">Preview the stadium tunnel intro</div>
           </div>
-          <button type="button" onclick="previewBootLoader()" class="px-3.5 py-2 rounded-xl border border-amber-300/40 bg-amber-400/12 hover:bg-amber-400/20 text-amber-100 text-[11px] font-semibold transition-all shrink-0">🎬 Preview</button>
+          <button type="button" onclick="previewBootLoader()" class="px-3.5 py-2 rounded-xl border border-amber-300/40 bg-amber-400/[0.12] hover:bg-amber-400/20 text-amber-100 text-[11px] font-semibold transition-all shrink-0">🎬 Preview</button>
         </div>
 
       </div>

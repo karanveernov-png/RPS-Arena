@@ -345,7 +345,7 @@
       const active = idx === activeIndex;
       btn.setAttribute('aria-pressed', String(active));
       btn.classList.toggle('border-amber-300/60', active);
-      btn.classList.toggle('bg-amber-400/12', active);
+      btn.classList.toggle('bg-amber-400/[0.12]', active);
       btn.classList.toggle('text-amber-200', active);
       btn.classList.toggle('border-white/10', !active);
       btn.classList.toggle('bg-white/[0.02]', !active);
