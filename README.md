@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="assets/readme/arena-banner.svg" alt="Animated RPS Arena banner: Rock, Paper, and Scissors glow and float" width="100%" />
-</p>
-
 <h1 align="center">
   <img src="assets/icons/logo.png" alt="" width="72" height="72" style="vertical-align: middle;" />
   RPS&nbsp;ARENA
