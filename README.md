@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/readme/header-banner.svg" alt="Animated RPS Arena banner: Rock, Paper, and Scissors glow and float" width="100%" />
+</p>
+
 <h1 align="center">
   <img src="assets/icons/logo.png" alt="" width="72" height="72" style="vertical-align: bottom;" />
   RPS&nbsp;ARENA
@@ -9,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/WEB-Cloudflare%20Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Cloudflare Pages" />
+  <img src="https://img.shields.io/badge/WEB-Cloudflare%20Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Cloudflare Workers" />
   <img src="https://img.shields.io/badge/PLAY-Manual%20or%20Camera-38BDF8?style=for-the-badge" alt="Manual or camera play" />
   <img src="https://img.shields.io/badge/CAREER-Local%20Progress-C084FC?style=for-the-badge" alt="Local solo career" />
   <img src="https://img.shields.io/badge/ANDROID-APK-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Android APK available" />
@@ -17,20 +21,43 @@
 </p>
 
 <p align="center">
-  <a href="#android-apk">⬇ Download Android APK</a>
+  <a href="https://rps-arena.ksnaman2006.workers.dev/">
+    <img src="https://img.shields.io/badge/%F0%9F%9A%80%20Play%20RPS%20Arena-Online-fbbf24?style=for-the-badge&labelColor=08070b" alt="Play RPS Arena Online" />
+  </a>
+  <a href="downloads/RPS-Arena.apk">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20Download-Android%20APK-22C55E?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="#showcase">Showcase</a>
   &nbsp;·&nbsp;
-  <a href="#quick-start">▶ Run the web game</a>
+  <a href="#the-arena">The arena</a>
   &nbsp;·&nbsp;
-  <a href="#deploy-to-cloudflare-pages">☁ Deploy to Cloudflare</a>
+  <a href="#features">Features</a>
+  &nbsp;·&nbsp;
+  <a href="#quick-start">Quick start</a>
+  &nbsp;·&nbsp;
+  <a href="#android-apk">Android APK</a>
+  &nbsp;·&nbsp;
+  <a href="#how-gesture-recognition-works">Gesture AI</a>
+  &nbsp;·&nbsp;
+  <a href="#deploy-to-cloudflare-pages">Deploy</a>
 </p>
 
 ## Showcase
 
 <p align="center">
-  <img src="assets/readme/arena-showcase.gif" alt="Animated RPS Arena showcase: Maya and Kai face off in the arena" width="100%" />
+  <img src="assets/readme/arena-showcase.gif" alt="Animated RPS Arena showcase: Maya and Kai face off in the arena" width="100%" style="border-radius: 12px;" />
 </p>
 
----
+<p align="center">
+  <sub><i>Maya and Kai wait for your next move…</i></sub>
+</p>
+
+<p align="center">
+  <img src="assets/readme/divider.svg" alt="" width="100%" />
+</p>
 
 ## Contents
 
@@ -44,6 +71,7 @@
 - [Train the model](#train-the-model)
 - [Deploy to Cloudflare Pages](#deploy-to-cloudflare-pages)
 - [License](#license)
+- [Project map](#project-map)
 - [Credits](#credits)
 
 ## The arena
@@ -56,6 +84,18 @@ Lab**, and track XP, ranks, streaks, and achievements in the combined
 No account is required. Manual play works without a camera; gesture play is
 opt-in.
 
+<p align="center">
+  <img src="assets/readme/rps-cycle.svg" alt="Rock Paper Scissors cycle: Rock beats Scissors, Scissors beats Paper, Paper beats Rock" width="72%" />
+</p>
+
+<p align="center">
+  <sub><i>Rock crushes Scissors · Scissors cut Paper · Paper covers Rock</i></sub>
+</p>
+
+<p align="center">
+  <img src="assets/readme/divider.svg" alt="" width="100%" />
+</p>
+
 ## Features
 
 | Feature | What you get |
@@ -67,6 +107,10 @@ opt-in.
 | **Profile & Career** | Manage your saved player name and review XP, stats, round history, and achievements together. |
 | **A living arena** | Animated characters, match reactions, voice options, sound effects, and generative music. |
 | **Built for phones** | Responsive controls, touch-friendly layouts, and installable web-app icons. |
+
+<p align="center">
+  <img src="assets/readme/divider.svg" alt="" width="100%" />
+</p>
 
 ## Quick start
 
@@ -102,9 +146,17 @@ Cloudflare-hosted web app. Android may ask you to allow installs from your
 browser or file manager. For public downloads, this GitHub repository must be
 public; a private repository only permits downloads by authorized users.
 
+<p align="center">
+  <img src="assets/readme/divider.svg" alt="" width="100%" />
+</p>
+
 ## How gesture recognition works
 
 Camera play uses two classifiers that share the same MediaPipe hand landmarks:
+
+<p align="center">
+  <img src="assets/readme/pipeline.svg" alt="Gesture recognition pipeline: camera, MediaPipe, neural classifier, geometry fallback, smoothing, final move" width="100%" />
+</p>
 
 1. **MediaPipe Hand Landmarker** detects 21 hand keypoints in the browser.
 2. **Neural classifier** reads a compact feature vector and classifies Rock,
@@ -148,6 +200,10 @@ quality, hand position, and individual gestures can affect recognition.
 
 </details>
 
+<p align="center">
+  <img src="assets/readme/divider.svg" alt="" width="100%" />
+</p>
+
 ## Privacy and saved progress
 
 | Data | How it is handled |
@@ -178,6 +234,10 @@ node src/validateRobustness.mjs
 The generated weights are written to `model/`. Training is not required to
 play or deploy the game.
 
+<p align="center">
+  <img src="assets/readme/divider.svg" alt="" width="100%" />
+</p>
+
 ## Deploy to Cloudflare Pages
 
 RPS Arena is static, so Cloudflare Pages needs no framework installation or
@@ -197,6 +257,10 @@ Cloudflare Pages will redeploy when changes are pushed to the production
 branch. The [`_headers`](_headers) file supplies security headers and the
 JavaScript MIME type needed for the `.mjs` classifier module.
 
+<p align="center">
+  <a href="https://rps-arena.ksnaman2006.workers.dev/"><strong>🌐 Live demo: rps-arena.ksnaman2006.workers.dev</strong></a>
+</p>
+
 ## License
 
 Original RPS Arena materials owned by **@karanveernov-png** are licensed under
@@ -214,7 +278,7 @@ terms; see [Credits](#credits) and the notices that accompany those materials.
 | [`js/`](js/) | Game engine, AI, gesture recognition, and progression |
 | [`model/`](model/) | Trained classifier weights and metrics |
 | [`assets/`](assets/) | Character art, icons, sounds, and showcase media |
-| [`assets/readme/`](assets/readme/) | Animated banner and showcase artwork for this README |
+| [`assets/readme/`](assets/readme/) | Animated banner, diagrams, and showcase artwork for this README |
 | [`downloads/RPS-Arena.apk`](downloads/RPS-Arena.apk) | Android installation package |
 
 ## Credits
@@ -226,7 +290,9 @@ terms; see [Credits](#credits) and the notices that accompany those materials.
   [ElevenLabs API](https://elevenlabs.io/docs/api-reference/text-to-speech/convert)
   directly from the browser.
 
----
+<p align="center">
+  <img src="assets/readme/divider.svg" alt="" width="100%" />
+</p>
 
 <p align="center">
   <img src="assets/readme/arena-banner.svg" alt="RPS Arena divider" width="60%" />

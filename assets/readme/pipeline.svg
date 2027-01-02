@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 240" width="100%" height="auto" role="img" aria-label="Gesture recognition pipeline: camera to MediaPipe to neural classifier to smoothing to prediction">
+  <defs>
+    <linearGradient id="pbox" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="parr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#fbbf24"/>
+    </marker>
+    <filter id="pshadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="240" rx="20" fill="#0c0a10"/>
+
+  <!-- Connectors -->
+  <g stroke="#fbbf24" stroke-width="2.5" fill="none" marker-end="url(#parr)" opacity="0.85">
+    <line x1="190" y1="120" x2="220" y2="120">
+      <animate attributeName="stroke-dasharray" values="0 40;40 0" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+    <line x1="390" y1="120" x2="420" y2="120">
+      <animate attributeName="stroke-dasharray" values="0 40;40 0" dur="1.5s" begin="0.4s" repeatCount="indefinite"/>
+    </line>
+    <line x1="590" y1="120" x2="620" y2="120">
+      <animate attributeName="stroke-dasharray" values="0 40;40 0" dur="1.5s" begin="0.8s" repeatCount="indefinite"/>
+    </line>
+    <line x1="790" y1="120" x2="820" y2="120">
+      <animate attributeName="stroke-dasharray" values="0 40;40 0" dur="1.5s" begin="1.2s" repeatCount="indefinite"/>
+    </line>
+  </g>
+
+  <!-- Boxes -->
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <!-- Camera -->
+    <g filter="url(#pshadow)">
+      <rect x="20" y="70" width="170" height="100" rx="16" fill="url(#pbox)" stroke="#38bdf8" stroke-width="2"/>
+      <text x="105" y="115" font-size="34">📷</text>
+      <text x="105" y="148" font-size="14" font-weight="700" fill="#e0f2fe">CAMERA</text>
+    </g>
+    <!-- MediaPipe -->
+    <g filter="url(#pshadow)">
+      <rect x="220" y="70" width="170" height="100" rx="16" fill="url(#pbox)" stroke="#fbbf24" stroke-width="2"/>
+      <text x="305" y="112" font-size="30">🖐</text>
+      <text x="305" y="136" font-size="13" font-weight="700" fill="#fde68a">MediaPipe</text>
+      <text x="305" y="154" font-size="12" fill="#fcd34d">21 keypoints</text>
+    </g>
+    <!-- Neural -->
+    <g filter="url(#pshadow)">
+      <rect x="420" y="70" width="170" height="100" rx="16" fill="url(#pbox)" stroke="#fb7185" stroke-width="2"/>
+      <text x="505" y="112" font-size="30">🧠</text>
+      <text x="505" y="136" font-size="13" font-weight="700" fill="#fecdd3">Neural</text>
+      <text x="505" y="154" font-size="12" fill="#fda4af">classifier</text>
+    </g>
+    <!-- Fallback -->
+    <g filter="url(#pshadow)">
+      <rect x="620" y="70" width="170" height="100" rx="16" fill="url(#pbox)" stroke="#a78bfa" stroke-width="2"/>
+      <text x="705" y="112" font-size="30">📐</text>
+      <text x="705" y="136" font-size="13" font-weight="700" fill="#ddd6fe">Geometry</text>
+      <text x="705" y="154" font-size="12" fill="#c4b5fd">fallback</text>
+    </g>
+    <!-- Smoothing -->
+    <g filter="url(#pshadow)">
+      <rect x="820" y="70" width="160" height="100" rx="16" fill="url(#pbox)" stroke="#34d399" stroke-width="2"/>
+      <text x="900" y="112" font-size="30">✨</text>
+      <text x="900" y="136" font-size="13" font-weight="700" fill="#a7f3d0">Smoothing</text>
+      <text x="900" y="154" font-size="12" fill="#6ee7b7">final move</text>
+    </g>
+  </g>
+
+  <!-- Animated data packet travelling along the pipeline -->
+  <circle cx="20" cy="120" r="6" fill="#fbbf24">
+    <animate attributeName="cx" values="20;980" dur="5s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" dur="5s" repeatCount="indefinite"/>
+  </circle>
+</svg>

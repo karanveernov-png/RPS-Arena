@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="100%" height="auto" role="img" aria-label="Rock Paper Scissors cycle: Rock beats Scissors, Scissors beats Paper, Paper beats Rock">
+  <defs>
+    <linearGradient id="cRock" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="cPaper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0369a1"/><stop offset="1" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="cScis" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#be123c"/><stop offset="1" stop-color="#881337"/>
+    </linearGradient>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#d9a756"/>
+    </marker>
+    <filter id="cshadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="720" height="460" rx="20" fill="#0c0a10"/>
+
+  <!-- Beats arrows -->
+  <path d="M 300 120 A 200 150 0 0 1 560 120" fill="none" stroke="#d9a756" stroke-width="3" marker-end="url(#arr)" opacity="0.85">
+    <animate attributeName="stroke-dasharray" values="0 400;400 0" dur="2.5s" repeatCount="indefinite"/>
+  </path>
+  <path d="M 620 180 A 150 160 0 0 1 480 400" fill="none" stroke="#d9a756" stroke-width="3" marker-end="url(#arr)" opacity="0.85">
+    <animate attributeName="stroke-dasharray" values="0 400;400 0" dur="2.5s" begin="0.8s" repeatCount="indefinite"/>
+  </path>
+  <path d="M 420 400 A 150 160 0 0 1 280 180" fill="none" stroke="#d9a756" stroke-width="3" marker-end="url(#arr)" opacity="0.85">
+    <animate attributeName="stroke-dasharray" values="0 400;400 0" dur="2.5s" begin="1.6s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- Rock (top-left) -->
+  <g filter="url(#cshadow)">
+    <circle cx="260" cy="130" r="70" fill="url(#cRock)" stroke="#94a3b8" stroke-width="3">
+      <animate attributeName="r" values="68;72;68" dur="3s" repeatCount="indefinite"/>
+    </circle>
+    <text x="260" y="150" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="900" fill="#e2e8f0">R</text>
+  </g>
+  <text x="260" y="230" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#cbd5e1" letter-spacing="2">ROCK</text>
+
+  <!-- Scissors (top-right) -->
+  <g filter="url(#cshadow)">
+    <circle cx="600" cy="130" r="70" fill="url(#cScis)" stroke="#fb7185" stroke-width="3">
+      <animate attributeName="r" values="68;72;68" dur="3s" begin="1s" repeatCount="indefinite"/>
+    </circle>
+    <text x="600" y="150" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="900" fill="#ffe4e6">S</text>
+  </g>
+  <text x="600" y="230" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#ffe4e6" letter-spacing="2">SCISSORS</text>
+
+  <!-- Paper (bottom) -->
+  <g filter="url(#cshadow)">
+    <circle cx="430" cy="390" r="70" fill="url(#cPaper)" stroke="#38bdf8" stroke-width="3">
+      <animate attributeName="r" values="68;72;68" dur="3s" begin="2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="430" y="410" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="900" fill="#e0f2fe">P</text>
+  </g>
+  <text x="430" y="470" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#e0f2fe" letter-spacing="2">PAPER</text>
+
+  <!-- Center label -->
+  <text x="430" y="270" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#d9a756" letter-spacing="3">BEATS</text>
+  <circle cx="430" cy="270" r="46" fill="none" stroke="#d9a756" stroke-width="2" stroke-dasharray="6 6" opacity="0.6">
+    <animateTransform attributeName="transform" type="rotate" values="0 430 270;360 430 270" dur="12s" repeatCount="indefinite"/>
+  </circle>
+</svg>

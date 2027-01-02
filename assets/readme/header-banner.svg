@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="100%" height="auto" role="img" aria-label="RPS Arena animated header">
+  <defs>
+    <linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c0a10"/>
+      <stop offset="0.5" stop-color="#16101d"/>
+      <stop offset="1" stop-color="#0a0810"/>
+    </linearGradient>
+    <linearGradient id="hgTitle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f5d78a">
+        <animate attributeName="stop-color" values="#f5d78a;#c9933b;#f5d78a" dur="4s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="0.5" stop-color="#d9a756">
+        <animate attributeName="stop-color" values="#d9a756;#ffe8b8;#d9a756" dur="4s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="1" stop-color="#b47f2e">
+        <animate attributeName="stop-color" values="#b47f2e;#d9a756;#b47f2e" dur="4s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    <radialGradient id="hglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fbbf24" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="hclip">
+      <rect x="0" y="0" width="1200" height="260" rx="20" ry="20"/>
+    </clipPath>
+    <filter id="hshadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#hclip)">
+    <rect x="0" y="0" width="1200" height="260" fill="url(#hbg)"/>
+
+    <!-- Soft glow -->
+    <circle cx="300" cy="60" r="220" fill="url(#hglow)">
+      <animate attributeName="opacity" values="0.6;1;0.6" dur="6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="900" cy="200" r="220" fill="url(#hglow)">
+      <animate attributeName="opacity" values="0.5;0.9;0.5" dur="7s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Rising particles -->
+    <g fill="#fbbf24">
+      <circle cx="120" cy="240" r="2.4">
+        <animate attributeName="cy" values="250;40" dur="8s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0.8;0" dur="8s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="260" cy="240" r="2" fill="#fb7185">
+        <animate attributeName="cy" values="250;30" dur="10s" begin="2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0.7;0" dur="10s" begin="2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="760" cy="240" r="2.6" fill="#38bdf8">
+        <animate attributeName="cy" values="250;50" dur="9s" begin="1s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0.7;0" dur="9s" begin="1s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="1000" cy="240" r="2.2">
+        <animate attributeName="cy" values="250;40" dur="11s" begin="3s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0.6;0" dur="11s" begin="3s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="1120" cy="240" r="2.8" fill="#fb7185">
+        <animate attributeName="cy" values="250;60" dur="8.5s" begin="4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0.7;0" dur="8.5s" begin="4s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+
+    <!-- Animated title: RPS ARENA with letter-by-letter reveal -->
+    <text x="600" y="120" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="900" letter-spacing="12" fill="url(#hgTitle)" filter="url(#hshadow)">RPS ARENA</text>
+
+    <!-- Typing cursor underline sweep -->
+    <rect x="300" y="140" width="600" height="4" rx="2" fill="#fbbf24" opacity="0.85">
+      <animate attributeName="width" values="0;600" dur="1.6s" fill="freeze"/>
+      <animate attributeName="x" values="600;300" dur="1.6s" fill="freeze"/>
+    </rect>
+
+    <!-- Animated tagline -->
+    <text x="600" y="190" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" letter-spacing="3" fill="#cfc6d8">
+      READ THE THROW. OUTSMART THE RIVAL. OWN THE ROUND.
+      <animate attributeName="opacity" values="0.7;1;0.7" dur="4s" repeatCount="indefinite"/>
+    </text>
+
+    <!-- R P S orbiting chips -->
+    <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+      <g transform="translate(80 130)">
+        <circle cx="0" cy="0" r="34" fill="rgba(148,163,184,0.10)" stroke="#94a3b8" stroke-opacity="0.6" stroke-width="2"/>
+        <text x="0" y="10" font-size="32" font-weight="900" fill="#cbd5e1">R</text>
+      </g>
+      <g transform="translate(1120 130)">
+        <circle cx="0" cy="0" r="34" fill="rgba(251,113,133,0.10)" stroke="#fb7185" stroke-opacity="0.6" stroke-width="2"/>
+        <text x="0" y="10" font-size="32" font-weight="900" fill="#fda4af">S</text>
+      </g>
+      <g transform="translate(600 230)">
+        <circle cx="0" cy="0" r="26" fill="rgba(56,189,248,0.10)" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="2">
+          <animate attributeName="r" values="24;28;24" dur="3s" repeatCount="indefinite"/>
+        </circle>
+        <text x="0" y="8" font-size="24" font-weight="900" fill="#7dd3fc">P</text>
+      </g>
+    </g>
+  </g>
+</svg>
